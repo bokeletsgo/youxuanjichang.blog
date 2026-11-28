@@ -1,0 +1,102 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../../components/KnowledgeSystemNav.astro';
+
+const FAQS = [
+  {
+    q: '为什么 Hysteria 2 在某些宽带上速度极快，在另一些宽带上却频繁断流？',
+    a: 'Hysteria 2 基于 QUIC（UDP）传输。当本地宽带对 UDP 放行宽松且跨国链路高丢包时，其激进拥塞控制能把速度拉得很高；但如果当地运营商在晚高峰对 UDP 实施严格 QoS 限速或丢包策略，Hysteria 2 就会出现速率骤降或断连。',
+  },
+  {
+    q: 'Hysteria 2 会比 Shadowsocks 或 VLESS 更耗流量吗？',
+    a: '在丢包率较高的公网直连线路上，Hysteria 2 为了维持高吞吐会进行较积极的重传与发包控制，可能产生比常规 TCP 代理略高的额外协议重传开销；在低丢包优质线路上差异则不大。',
+  },
+  {
+    q: '端口跳跃（Port Hopping）在 Hysteria 2 中起什么作用？',
+    a: '运营商对 UDP 的限速（QoS）往往针对单一固定端口的长时间大流量连接生效。端口跳跃允许客户端每隔一段时间在指定端口范围内自动切换目标 UDP 端口，从而在一定程度上规避针对单端口的持续限速。',
+  },
+  {
+    q: '哪些客户端支持 Hysteria 2？',
+    a: '基于 Mihomo（Clash Meta）内核的 Clash Verge Rev、FlClash、Mihomo Party，以及 Sing-box、v2rayN、v2rayNG、Shadowrocket 等主流客户端均已原生支持 Hysteria 2。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<ArticleLayout
+  title="Hysteria 2 协议原理解析：QUIC加速机制与运营商UDP限速应对｜优选机场知识库"
+  description="优选机场知识库深度解析 Hysteria 2 协议基于 QUIC/UDP 的拥塞控制原理、端口跳跃机制、与 TCP 专线协议的适用边界以及运营商 UDP QoS 限速排查。"
+  h1="Hysteria 2 协议原理解析：为什么弱网下极快，却容易受运营商 UDP 限速影响？"
+  subtitle="近年不少低价直连与新晋代理节点开始引入 Hysteria 2。看懂它基于 QUIC/UDP 的双面特性，才能判断它是否适合你的本地宽带。"
+  categoryLabel="优选机场知识库 · 节点与协议解析"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+    { name: 'Hysteria 2 协议解析', href: '/knowledge/hysteria2-udp-guide/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <div class="not-prose p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 leading-relaxed mb-6">
+    <strong class="text-teal-900">系列归属：</strong>本文属于<strong>《优选机场知识库·节点与协议解析》</strong>专题。该专题持续整理：VLESS / Reality、Hysteria 2、Shadowsocks、Trojan、IPLC 与 IEPL 专线线路分析。
+  </div>
+
+  <p>
+    在传统基于 TCP 的代理协议之外，<strong>Hysteria 2</strong> 是近年来在直连与弱网加速领域关注度极高的新协议。在<strong>优选机场</strong>整理的协议问答中，用户对它的评价往往两极分化：有人觉得它能在廉价直连线路上跑出惊人速度，也有人抱怨晚上八点以后动不动卡死断连。这种两极分化，恰好源于它基于 <strong>QUIC / UDP</strong> 的底层设计。
+  </p>
+
+  <h2>一、Hysteria 2 为什么能在高丢包公网上跑出高速度？</h2>
+  <p>
+    传统 TCP 协议（如标准 TLS / Trojan / VLESS over TCP）遵循相对保守的拥塞控制算法：一旦跨国公网出现 3%–5% 的丢包，TCP 就会误判网络严重拥堵并大幅主动降速，导致单线程下载速度暴跌。
+  </p>
+  <p>
+    Hysteria 2 基于 <strong>QUIC（UDP）</strong> 与定制的 <strong>Brutal 拥塞控制算法</strong>，核心机制是：
+  </p>
+  <ul>
+    <li><strong>不因轻微丢包就保守退让</strong>：客户端与服务端按预设带宽上限持续发包，把高丢包直连线路的残余带宽“压榨”出来。</li>
+    <li><strong>HTTP/3 伪装特征</strong>：握手与传输层伪装成标准 HTTP/3（QUIC）流量，相比早期自定义 UDP 协议更隐蔽。</li>
+  </ul>
+
+  <h2>二、最大短板：中国大陆宽带的 UDP QoS 限速</h2>
+  <p>
+    <strong>优选机场</strong>在梳理不同省市宽带反馈时发现，Hysteria 2 的体验高度依赖当地运营商的 UDP 策略：
+  </p>
+  <ol>
+    <li><strong>晚高峰 UDP 限速（QoS）</strong>：部分省市的电信、联通或移动家宽在晚高峰会对持续高流量的跨国 UDP 连接实施强制丢包或限速，导致 Hysteria 2 速度骤降甚至完全断流。</li>
+    <li><strong>端口跳跃（Port Hopping）的缓解作用</strong>：部分服务端会开放一段 UDP 端口区间（如 20000–40000），让客户端每隔几十秒自动更换端口，可在一定程度上缓解针对单一 UDP 端口的限速，但无法根治全网段 UDP 阻断。</li>
+  </ol>
+
+  <h2>三、Hysteria 2 vs 专线 TCP 协议（SS / VLESS / Trojan）如何取舍？</h2>
+  <ul>
+    <li><strong>适合 Hysteria 2 的场景</strong>：预算极低、使用普通公网直连节点、本地宽带对 UDP 限制较少、且主要用于下载或缓冲视频的用户。</li>
+    <li><strong>更适合 IPLC / IEPL 专线 + TCP 协议的场景</strong>：远程办公、SSH 终端、跨国视频会议、游戏联机以及晚高峰要求零断流的刚需用户（详见 <a href="/knowledge/vless-reality-guide/">VLESS 与 Reality 协议解析</a> 与 <a href="/knowledge/iepl-iplc-bgp-guide/">IPLC / IEPL 专线原理解析</a>）。</li>
+  </ul>
+
+  <h2>四、如何选择合适机场</h2>
+  <p>
+    选择机场时不必迷信单一协议名称：Hysteria 2 强在“挽救高丢包廉价直连”，而优质 IPLC/IEPL 专线本身丢包极低，跑 Shadowsocks、Trojan 或 VLESS 往往更稳健且不受 UDP QoS 干扰。无论哪种协议组合，都建议先按月付小档在自家宽带晚高峰（20:00–23:00）亲自测试连续稳定性。
+  </p>
+  <p>
+    作为长期关注代理网络、节点线路与客户端配置的知识站，<strong>优选机场</strong>持续整理 Clash 教程、Mihomo 教程、VLESS 与 Hysteria 2 协议解析、DNS 污染解决方案与机场选择指南。欢迎继续浏览 <a href="/knowledge/">优选机场知识库</a> 的其他专题。
+  </p>
+
+  <h2>常见问题解答（FAQ）</h2>
+  <div class="not-prose space-y-3 my-4">
+    {FAQS.map((item) => (
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">{item.q}</h3>
+        <p class="text-slate-600 leading-relaxed">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <KnowledgeSystemNav currentPath="/knowledge/hysteria2-udp-guide/" />
+</ArticleLayout>

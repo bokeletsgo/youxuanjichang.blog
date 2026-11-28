@@ -1,0 +1,114 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../../components/KnowledgeSystemNav.astro';
+
+const FAQS = [
+  {
+    q: '开启 Fake-IP 后，为什么 ping 海外网站显示的都是 198.18.x.x 且延迟只有 1ms？',
+    a: '这是完全正常的现象。198.18.0.0/15 是 RFC 2544 保留网段，客户端本地立即响应了 ping 请求，因此 1ms 反映的是本机虚拟网卡响应时间，并不代表你到海外服务器的真实物理延迟。测节点延迟应使用客户端内置的 URL Test。',
+  },
+  {
+    q: '哪些域名必须加入 fake-ip-filter？',
+    a: '局域网域名（*.lan、*.local）、Windows/macOS 联网状态检测域名（如 msftconnecttest.com）、NTP 时间同步域名、微信/QQ 登录回调域名以及 STUN/联机游戏域名，都建议加入 fake-ip-filter 以免影响系统判断或游戏联机。',
+  },
+  {
+    q: '开启 Fake-IP 会影响国内银行、微信或网盘访问吗？',
+    a: '只要规则集正确把国内域名匹配到 DIRECT，Mihomo 会用国内 nameserver 解析出真实国内 IP 并直连，不会影响国内应用速度；若个别国内软件对虚拟 IP 敏感，将其域名加入 fake-ip-filter 即可。',
+  },
+  {
+    q: '在软路由（OpenWrt）上运行 Mihomo，更推荐 Fake-IP 还是 Redir-Host？',
+    a: '绝大多数日常家庭软路由场景推荐 Fake-IP，响应更快且防 DNS 污染配置更省心；仅在局域网有复杂内网域名穿透、自建 DNS 服务或需要抓包看真实目的 IP 的专业环境下，再考虑 Redir-Host。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<ArticleLayout
+  title="Mihomo / Clash Fake-IP 工作原理详解：DNS流程与fake-ip-filter避坑指南｜优选机场知识库"
+  description="优选机场知识库深入解析Mihomo（Clash Meta）Fake-IP虚拟IP解析流程、与Redir-Host的区别、ping显示198.18原因及fake-ip-filter实用避坑清单。"
+  h1="Mihomo / Clash Fake-IP 工作原理详解：虚拟 IP 映射与避坑指南"
+  subtitle="为什么现代 Mihomo 和 Clash Verge Rev 都默认开启 Fake-IP？搞清它的四步映射流程，很多看似诡异的网络问题会瞬间迎刃而解。"
+  categoryLabel="优选机场知识库 · DNS与网络解析"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+    { name: 'Fake-IP工作原理详解', href: '/knowledge/fake-ip-explained/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <div class="not-prose p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 leading-relaxed mb-6">
+    <strong class="text-teal-900">系列归属：</strong>本文属于<strong>《优选机场知识库·DNS 与网络解析》</strong>专题。该专题持续整理：DNS 污染、DNS 泄漏、Fake-IP、TUN 模式、Mihomo 配置、Clash 教程与 AI 工具访问排查。
+  </div>
+
+  <p>
+    在学习 Mihomo（Clash Meta）或 Clash Verge Rev 配置时，几乎每个人都会碰到 <code>enhanced-mode: fake-ip</code> 这个核心选项。在<strong>优选机场</strong>整理的新手排错记录中，诸如“为什么 ping 谷歌只有 1ms”、“为什么开启代理后部分联机游戏进不去”等问题，背后几乎都与 Fake-IP 的工作机制直接相关。
+  </p>
+
+  <h2>一、Fake-IP 是如何工作的？四步还原完整流程</h2>
+  <p>
+    传统代理（Redir-Host）必须先向 DNS 服务器查出真实 IP，才能继续发包；而 <strong>Fake-IP 的核心思想是“先给应用一个本地虚拟占位 IP，把真正的域名解析推迟到代理内核或远端节点再做”</strong>。完整过程分为四步：
+  </p>
+  <ol>
+    <li><strong>拦截域名查询</strong>：浏览器访问 <code>chatgpt.com</code> 时，系统把 DNS 查询发给 Mihomo 内置 DNS 监听端口。</li>
+    <li><strong>立即分配虚拟 IP 并建表</strong>：Mihomo 不去向公网查 <code>chatgpt.com</code> 的真实 IP，而是直接从保留网段（默认 <code>198.18.0.1/16</code>）取出一个虚拟 IP（例如 <code>198.18.0.42</code>）返回给浏览器，同时在内存中记下映射表：<code>198.18.0.42 ↔ chatgpt.com</code>。</li>
+    <li><strong>按原始域名匹配分流规则</strong>：浏览器向 <code>198.18.0.42</code> 发出 HTTPS 请求，流量进入 Mihomo 后，内核反查映射表还原出原始域名 <code>chatgpt.com</code>，再按 <code>DOMAIN-SUFFIX</code> 等规则匹配到对应策略组。</li>
+    <li><strong>远端节点解析真实 IP（或直连解析）</strong>：若规则命中代理节点，Mihomo 直接把域名 <code>chatgpt.com</code> 发送给海外代理节点，由远端服务器完成真实 DNS 解析；若规则命中 <code>DIRECT</code>（国内网站），Mihomo 则调用本地配置的国内加密 DNS 解析真实 IP 并直连。</li>
+  </ol>
+
+  <h2>二、为什么 Fake-IP 比传统 Redir-Host 更受推荐？</h2>
+  <ul>
+    <li><strong>彻底绕开本地 DNS 污染与泄漏</strong>：海外域名根本不在本地发起真实 DNS 查询，自然不存在被本地运营商污染或泄漏的问题（配合 <a href="/knowledge/dns-leak-test-and-fix/">DNS 泄漏检测</a> 可直接验证）。</li>
+    <li><strong>降低首包延迟</strong>：省去了客户端在本地等待海外 DNS 响应的往返时间，点击网页链接时连接建立更快。</li>
+    <li><strong>避免 IP 规则误判</strong>：因为内核始终持有原始域名，域名规则匹配精准度更高，不需要因为不同 CDN 节点 IP 频繁变动而失效。</li>
+  </ul>
+
+  <h2>三、Fake-IP 的常见副作用与 <code>fake-ip-filter</code> 避坑清单</h2>
+  <p>
+    <strong>优选机场</strong>在长期整理 Mihomo 实战配置时发现，Fake-IP 的绝大多数“副作用”都可以通过合理配置 <code>fake-ip-filter</code> 解决。被写入该列表的域名会跳过虚拟 IP 分配，直接返回真实 IP：
+  </p>
+  <pre class="not-prose p-4 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto leading-relaxed my-4"><code>{`fake-ip-filter:
+  - "*.lan"
+  - "*.local"
+  - "time.*.com"
+  - "ntp.*.com"
+  - "+.msftconnecttest.com"
+  - "+.msftncsi.com"
+  - "localhost.ptlogin2.qq.com"
+  - "+.stun.*.*"
+  - "+.stun.*.*.*"
+  - "*.n.n.srv.nintendo.net"`}</code></pre>
+  <ul>
+    <li><strong>解决“系统右下角提示无 Internet 访问”</strong>：放行 <code>msftconnecttest.com</code> 与 <code>msftncsi.com</code>。</li>
+    <li><strong>解决“时间同步失败导致 VLESS/Trojan 连不上”</strong>：放行 NTP 时间同步域名。</li>
+    <li><strong>解决“QQ 快捷登录、局域网 NAS 与主机游戏联机异常”</strong>：放行 <code>*.lan</code>、<code>localhost.ptlogin2.qq.com</code> 与 STUN 域名。</li>
+  </ul>
+
+  <h2>四、如何选择合适机场</h2>
+  <p>
+    Fake-IP 机制大幅简化了客户端防污染配置，但实际网络体验仍与上游节点质量紧密相关。如果你计划在 Mihomo 或 Clash Verge Rev 中长期维护自定义 Fake-IP 规则与分流组，选购代理服务时需提前确认目标套餐是否支持通用订阅链接，并以短周期月付在本地宽带晚高峰实际验证节点连通性。
+  </p>
+  <p>
+    作为长期关注代理网络、节点线路与客户端配置的知识站，<strong>优选机场</strong>持续整理 Clash 教程、Mihomo 教程、DNS 污染与 Fake-IP 原理、AI 联网排查与机场选择指南。如需进一步配置全流量接管或编写完整 YAML，建议继续阅读 <a href="/knowledge/tun-mode-guide/">TUN 虚拟网卡模式详解</a> 与 <a href="/tutorials/mihomo-config-guide/">Mihomo 核心配置教程</a>。
+  </p>
+
+  <h2>常见问题解答（FAQ）</h2>
+  <div class="not-prose space-y-3 my-4">
+    {FAQS.map((item) => (
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">{item.q}</h3>
+        <p class="text-slate-600 leading-relaxed">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <KnowledgeSystemNav currentPath="/knowledge/fake-ip-explained/" />
+</ArticleLayout>

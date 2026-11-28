@@ -11,8 +11,8 @@ export const SITE = {
   nav: [
     { label: '首页榜单', href: '/' },
     { label: '全部机场', href: '/airports/' },
+    { label: '优选知识库', href: '/knowledge/' },
     { label: '场景与专题', href: '/guides/use-cases/' },
-    { label: '线路与协议', href: '/knowledge/iepl-iplc-bgp-guide/' },
     { label: '客户端教程', href: '/tutorials/official-clients-overview/' },
     { label: '跑路预警', href: '/warnings/runaway-list/' },
   ],

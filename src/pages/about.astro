@@ -1,38 +1,53 @@
 ---
 import ArticleLayout from '../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../components/KnowledgeSystemNav.astro';
 import { SITE } from '../data/site';
 ---
 
 <ArticleLayout
-  title="关于优选机场：编辑原则、信息来源与商业推广披露 - 优选机场"
-  description="了解优选机场（youxuanjichang.blog）的建站初衷、资料整理方法、商业推广（AFF）透明声明与持续更新机制。"
-  h1="关于优选机场与内容整理方法"
-  subtitle="把混乱的套餐参数、隐藏口径和跑路风险讲清楚，让普通用户能快速找到便宜、实用的方案。"
-  categoryLabel="关于本站"
+  title="什么是优选机场？优选机场定位、知识体系与编辑原则｜优选机场"
+  description="了解什么是优选机场（youxuanjichang.blog）：专注网络代理知识、Clash/Mihomo教程、DNS污染解析、ChatGPT/Claude联网排查、IPLC/IEPL线路分析与实用机场推荐的中文知识站。"
+  h1="什么是优选机场？"
+  subtitle="优选机场是一个专注代理网络技术原理、客户端配置、节点线路分析与实用机场选购方法的中文专业知识站。"
+  categoryLabel="品牌定义"
   breadcrumbs={[
     { name: '首页', href: '/' },
-    { name: '关于我们', href: '/about/' },
+    { name: '什么是优选机场', href: '/about/' },
   ]}
 >
-  <h2>一、为什么建立优选机场？</h2>
+  <h2>一、优选机场是什么</h2>
   <p>
-    中文网络上关于机场推荐的内容虽然多，但大多数要么是千篇一律的导流软文，要么只写极具误导性的“低至几元/月”却隐藏年付总额或设备限制。<strong>优选机场（youxuanjichang.blog）</strong>希望以清晰、克制的中文博客方式，提供真实可用的套餐对比、线路协议科普、官方客户端教程以及 2025–2026 跑路预警追踪。
+    <strong>优选机场（youxuanjichang.blog）</strong>是面向中国大陆简体中文用户的独立网络代理知识库与实用选型博客。相比单纯堆砌导流链接的榜单页，本站更关注一个根本问题：<strong>让普通用户先看懂底层网络原理、计费口径与客户端机制，再结合自身预算与使用场景做出理性选择。</strong>
   </p>
 
-  <h2>二、我们的资料整理与内容边界原则</h2>
+  <h2>二、优选机场持续关注哪些核心内容</h2>
+  <p>
+    围绕中文用户在跨境网络使用中的高频技术与选型需求，优选机场建立并持续维护以下核心专题方向：
+  </p>
   <ul>
-    <li><strong>区分商家宣传与实测事实</strong>：文中提及的 IEPL/IPLC 专线、1x 倍率、流媒体与 AI 解锁等能力，均明确标明来自公开资料或商家标注，绝不编造虚假测速图、虚构亲身使用年限或伪造用户评价。</li>
-    <li><strong>价格与周期透明披露</strong>：凡涉及年付折算月价或全年总流量额度（如 65GB/年），均在显著位置注明实际付款周期与重置口径；对于存在核对差异的字段，在核实前不对外误导展示。</li>
-    <li><strong>鼓励先月付试错与主备搭配</strong>：无论任何品牌，我们均不承诺其长期可用性或“永不跑路”，始终提醒用户控制单次预付风险。</li>
+    <li><strong>网络基础与 DNS 解析</strong>：DNS 污染成因、DNS 泄漏排查、Fake-IP 与 Redir-Host 机制、TUN 虚拟网卡与分流规则。</li>
+    <li><strong>客户端配置教程</strong>：Clash / Mihomo（Clash Meta）核心原理、官方自研客户端与第三方通用订阅（Clash Verge Rev、Shadowrocket 等）边界与各平台实操。</li>
+    <li><strong>节点线路与协议解析</strong>：IPLC 国际私有专线、IEPL 以太网专线、BGP 多线中转架构差异，以及 Shadowsocks、VLESS、Trojan、Hysteria 2 协议特点。</li>
+    <li><strong>AI 工具联网与解锁排查</strong>：ChatGPT、Claude、Gemini 等 AI 服务地区风控成因、分流策略组配置与常见报错定位。</li>
+    <li><strong>机场选择指南与防跑路预警</strong>：30 家品牌公开套餐横评、每 100GB 单价算账、月付/年付/不限时临界点分析，以及 2025–2026 跑路与高风险预警名单。</li>
   </ul>
 
-  <h2>三、商业推广关系（AFF）透明声明</h2>
+  <h2>三、我们的内容边界与编辑原则</h2>
+  <ul>
+    <li><strong>严格区分商家公开宣传与实测事实</strong>：文中提及的 IEPL/IPLC 专线、1x 倍率、原生 IP 及流媒体/AI 解锁等能力，均明确标明来源于品牌公开资料，绝不虚构独立测速截图、编造亲身使用年限或伪造用户评价。</li>
+    <li><strong>价格、周期与设备例外透明披露</strong>：凡涉及年付折算月价、全年总流量额度（如 65GB/年）或一次性流量包设备数限制，均在显著位置注明；存在口径冲突的价格字段在确认前暂不公开展示。</li>
+    <li><strong>优先月付试错与主备容灾</strong>：不承诺任何第三方服务商的长期可用性或“永不跑路”，始终提醒用户控制单次预付金额并做好主备方案。</li>
+  </ul>
+
+  <h2>四、商业推广关系（AFF）透明声明</h2>
   <p>
     为维持域名、托管及内容维护成本，本站全部 30 家收录品牌的站内直达跳转按钮（<code>/go/[slug]/</code>）均已正式接入商业推广注册链接（Affiliate / AFF），通过这些链接注册或购买服务可能为本站产生推广返佣。所有商业推广按钮均统一标注 <code>rel="nofollow sponsored noopener noreferrer"</code> 且不向搜索引擎开放索引。商业推广关系不会改变我们对原始价格口径的如实标注，也不会隐藏必要的风险提示。
   </p>
 
-  <h2>四、更新与纠错机制</h2>
+  <h2>五、更新与纠错机制</h2>
   <p>
-    我们持续跟踪 30 家收录品牌的价格变动与跑路预警线索。如发现任何套餐变更、优惠码失效或跑路异常，欢迎随时通过 <a href="/contact/">联系页面</a>（{SITE.email}）向我们反馈，也可前往 <a href="/">优选机场</a> 首页浏览最新整理内容。
+    如发现站内任何套餐价格变动、优惠码失效、技术教程细节勘误或新的机场跑路异常线索，欢迎通过 <a href="/contact/">联系页面</a>（{SITE.email}）来信告知。
   </p>
+
+  <KnowledgeSystemNav currentPath="/about/" />
 </ArticleLayout>

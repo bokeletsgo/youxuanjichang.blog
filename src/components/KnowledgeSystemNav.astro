@@ -1,0 +1,84 @@
+---
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = '' } = Astro.props;
+
+const groups = [
+  {
+    title: '网络基础与 DNS',
+    items: [
+      { label: 'DNS 污染与 Mihomo 分流解析', href: '/knowledge/dns-pollution-and-mihomo-guide/' },
+      { label: 'DNS 泄漏检测与彻底修复', href: '/knowledge/dns-leak-test-and-fix/' },
+      { label: 'Fake-IP 工作原理与避坑', href: '/knowledge/fake-ip-explained/' },
+      { label: 'TUN 虚拟网卡模式详解', href: '/knowledge/tun-mode-guide/' },
+    ],
+  },
+  {
+    title: 'Clash / Mihomo 与客户端',
+    items: [
+      { label: 'Clash Verge Rev 完整教程', href: '/tutorials/clash-verge-rev-guide/' },
+      { label: 'Mihomo 核心 YAML 配置教程', href: '/tutorials/mihomo-config-guide/' },
+      { label: 'Shadowrocket（小火箭）iOS 教程', href: '/tutorials/shadowrocket-guide/' },
+      { label: '官方客户端 vs 通用订阅对比', href: '/tutorials/official-clients-overview/' },
+    ],
+  },
+  {
+    title: '节点与线路协议',
+    items: [
+      { label: 'IPLC / IEPL 专线与 BGP 中转解析', href: '/knowledge/iepl-iplc-bgp-guide/' },
+      { label: 'VLESS 与 Reality 协议原理解析', href: '/knowledge/vless-reality-guide/' },
+      { label: 'Hysteria 2 与运营商 UDP 限速', href: '/knowledge/hysteria2-udp-guide/' },
+      { label: '四大主流代理协议横向对比', href: '/knowledge/proxy-protocols-guide/' },
+    ],
+  },
+  {
+    title: 'AI 联网与排错指南',
+    items: [
+      { label: 'ChatGPT 无法访问与地区风控排查', href: '/knowledge/chatgpt-access-guide/' },
+      { label: 'Claude 地区限制与账号风控排查', href: '/knowledge/claude-access-guide/' },
+      { label: 'Google Gemini 地区限制与 IPv6 处理', href: '/knowledge/gemini-access-guide/' },
+      { label: '节点超时与通用故障 6 步排错', href: '/tutorials/troubleshooting-connection/' },
+    ],
+  },
+  {
+    title: '机场选择体系',
+    items: [
+      { label: '优选机场推荐与排行榜（首页）', href: '/' },
+      { label: '稳定机场判断标准与容灾指南', href: '/guides/stable-airports/' },
+      { label: '高性价比与大流量套餐横评', href: '/guides/high-value-airports/' },
+      { label: '全部 30 家品牌目录与筛选', href: '/airports/' },
+    ],
+  },
+];
+---
+
+<section class="not-prose mt-10 pt-6 border-t border-slate-200" aria-label="优选机场知识体系">
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <h2 class="text-base font-bold text-slate-900">优选机场知识体系</h2>
+    <a href="/knowledge/" class="text-xs font-medium text-teal-700 hover:underline">查看知识库全览 →</a>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+    {groups.map((g) => (
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+        <div class="font-bold text-slate-900 mb-2">{g.title}</div>
+        <ul class="space-y-1.5 text-slate-600">
+          {g.items.map((item) => {
+            const isCurrent = currentPath && item.href === currentPath;
+            return (
+              <li class="flex items-start gap-1.5">
+                <span class="text-slate-400 select-none">├</span>
+                {isCurrent ? (
+                  <span class="font-semibold text-teal-800">{item.label}（当前）</span>
+                ) : (
+                  <a href={item.href} class="hover:text-teal-700 hover:underline leading-snug">{item.label}</a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>

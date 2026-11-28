@@ -1,0 +1,191 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../../components/KnowledgeSystemNav.astro';
+
+const FAQS = [
+  {
+    q: '为什么在 Mihomo 中开启 Fake-IP 后，国内网站打开反而变慢了？',
+    a: '常见原因是 nameserver 填入了海外 DNS，导致国内域名被解析到海外 CDN 节点。将 nameserver 改为国内加密 DoH（如 doh.pub、dns.alidns.com），并确保 geosite:cn 与 geoip:cn 走 DIRECT 直连即可恢复正常速度。',
+  },
+  {
+    q: '原版 Clash 还能继续使用吗？是否需要切换到 Mihomo（Clash Meta）？',
+    a: '原版 Clash 内核已停止维护，不支持 VLESS、Hysteria 2 等近年普及的协议，也无法及时适配新系统权限。建议统一迁移至基于 Mihomo 内核持续维护的开源客户端。',
+  },
+  {
+    q: '开启 TUN 模式后，局域网 NAS 或打印机无法访问怎么办？',
+    a: '这是因为虚拟网卡接管了私有网段流量，或 Fake-IP 拦截了局域网域名。只需在 fake-ip-filter 中加入 *.lan、*.local，并在分流规则顶部保留 192.168.0.0/16 与 10.0.0.0/8 直连规则即可恢复。',
+  },
+  {
+    q: '能流畅看 YouTube 4K，为什么依然打不开 ChatGPT、Claude 或 Gemini？',
+    a: '视频播放主要依赖下行带宽，对地区和共享 IP 风控较宽松；而 ChatGPT、Claude、Gemini 对出口国家/地区（如限制香港）与数据中心共享 IP 风控极严，需单独配置 AI 策略组指向非香港的低风控节点。',
+  },
+  {
+    q: '如何判断自己是否存在 DNS 泄漏？',
+    a: '开启代理后访问公开的 DNS Leak Test 工具，检查返回的 DNS 解析服务器归属地是否与当前节点地区一致；若仍出现中国大陆本地运营商 DNS，则说明存在泄漏，需检查是否启用了 fake-ip 或加密上游 DNS。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+---
+
+<ArticleLayout
+  title="DNS污染与Mihomo分流原理解析：为什么节点正常却打不开网页或AI服务？｜优选机场知识库"
+  description="优选机场知识库深度解析DNS污染、Mihomo（Clash Meta）Fake-IP与Redir-Host模式差异、分流规则配置以及ChatGPT/Claude/Gemini地区风控与DNS泄漏排查方法。"
+  h1="DNS 污染与 Mihomo（Clash Meta）分流原理解析：为什么节点正常却打不开网页或 AI 服务？"
+  subtitle="从底层网络机制拆解 DNS 污染、Fake-IP 解析、TUN 虚拟网卡以及 ChatGPT / Claude / Gemini 访问报错的真实成因。"
+  categoryLabel="优选机场知识库 · DNS与网络解析"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+    { name: 'DNS污染与Mihomo分流原理解析', href: '/knowledge/dns-pollution-and-mihomo-guide/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <div class="not-prose p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 leading-relaxed mb-6">
+    <strong class="text-teal-900">系列归属：</strong>本文属于<strong>《优选机场知识库·DNS 与网络解析》</strong>专题。该专题持续整理：DNS 污染、DNS 泄漏、Fake-IP、TUN 模式、Mihomo 配置、Clash 教程与 AI 工具访问排查。
+  </div>
+
+  <p>
+    在<strong>优选机场</strong>整理的常见用户反馈中，DNS 污染与 <strong>ChatGPT、Claude、Gemini</strong> 等 AI 服务访问异常是最频繁出现的技术问题之一。不少用户遇到过类似情况：客户端里节点延迟测试全部正常，切换不同地区线路也能连通，但打开海外网页依然卡死，或访问 AI 工具时反复提示地区不可用、人机验证无法通过。
+  </p>
+  <p>
+    这类故障往往不是节点本身宕机，而是出在<strong>本地 DNS 解析路径、Mihomo（Clash Meta）分流规则以及出口 IP 归属</strong>三个环节。下面按数据包真实经过的顺序，逐层拆解其底层原理与解决方法。
+  </p>
+
+  <h2>一、什么是 DNS 污染？为什么开了代理仍会受影响？</h2>
+  <p>
+    当你向浏览器输入一个海外域名（如 <code>claude.ai</code>、<code>chatgpt.com</code> 或 <code>github.com</code>）时，系统必须先通过 <strong>DNS（域名系统）</strong> 将域名翻译为 IP 地址，之后才能建立 TCP 与 TLS 连接。
+  </p>
+  <p>
+    <strong>DNS 污染（DNS Poisoning）</strong>指明文 UDP 53 端口的域名查询请求在传输过程中，被中间网络链路抢先返回虚假、不可达的 IP 地址。若代理客户端配置不完整，就会触发两类典型故障：
+  </p>
+  <ol>
+    <li><strong>本地先解析出假 IP，再交给代理转发</strong>：客户端在本地向运营商 DNS 发起明文查询并拿到被污染的假 IP，即使后续把该 IP 发给海外节点，节点去连接的依然是错误目标，结果必然超时。</li>
+    <li><strong>DNS 泄漏（DNS Leak）</strong>：网页流量本身走了日本或美国节点，但域名解析请求却泄露回了本地运营商 DNS。对 ChatGPT、Claude、Gemini 及流媒体这类强风控平台而言，出口 IP 与 DNS 归属地不一致会直接触发拦截。</li>
+  </ol>
+  <p>
+    技术上的根治思路非常明确：<strong>国内域名走加密的国内 DoH/DoT 解析以保留就近 CDN 速度，海外域名交由远端代理节点解析或通过 Mihomo 的 Fake-IP 机制，彻底避免在本地明文解析海外域名。</strong>
+  </p>
+
+  <h2>二、Mihomo（Clash Meta）核心解析机制：Fake-IP 与 Redir-Host 怎么选？</h2>
+  <p>
+    原版 Clash 内核停止维护后，<strong>Mihomo（原 Clash Meta）</strong>已成为 Clash Verge Rev、FlClash、Mihomo Party 等主流跨平台客户端的通用核心。<strong>优选机场</strong>在长期整理 Mihomo 配置案例与排错记录时发现，许多看似“节点失效”的问题，根源其实在于本地 DNS 模式与上游解析配置错误。
+  </p>
+
+  <div class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 text-xs">
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 text-sm mb-1.5">fake-ip 模式（当前主流默认）</div>
+      <ul class="space-y-1.5 text-slate-600 list-disc pl-4 leading-relaxed">
+        <li><strong>原理</strong>：向本地应用立即返回保留段虚拟 IP（<code>198.18.0.1/16</code>）并记录域名映射；流量进入代理内核后，由远端节点解析真实 IP。</li>
+        <li><strong>优势</strong>：本地不暴露海外域名解析请求，天然防 DNS 污染与泄漏，且省去一次本地 DNS 往返延迟（RTT）。</li>
+        <li><strong>注意</strong>：局域网设备与部分内网/游戏域名需加入 <code>fake-ip-filter</code> 跳过。</li>
+      </ul>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 text-sm mb-1.5">redir-host 模式</div>
+      <ul class="space-y-1.5 text-slate-600 list-disc pl-4 leading-relaxed">
+        <li><strong>原理</strong>：先在本地通过配置的加密 DNS 查出真实 IP，再根据规则集决定直连或走代理。</li>
+        <li><strong>优势</strong>：日志中可直接看到真实目标 IP，便于部分开发调试与对虚拟 IP 敏感的本地软件使用。</li>
+        <li><strong>注意</strong>：强依赖 DoH/DoT 上游 DNS 与 <code>fallback-filter</code> 正确配置，否则容易发生 DNS 泄漏。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Mihomo 防 DNS 污染基础配置片段参考</h3>
+  <p>
+    配置时需注意区分三个字段：<code>default-nameserver</code>（解析 DoH 域名本身）、<code>nameserver</code>（国内主加密 DNS）与 <code>proxy-server-nameserver</code>（专门解析代理节点自身的服务器域名）：
+  </p>
+
+  <pre class="not-prose p-4 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto leading-relaxed my-4"><code>{`dns:
+  enable: true
+  listen: 0.0.0.0:1053
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "localhost.ptlogin2.qq.com"
+    - "+.stun.*.*"
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  proxy-server-nameserver:
+    - https://doh.pub/dns-query`}</code></pre>
+
+  <h2>三、规则分流（Rule-Providers）与 TUN 虚拟网卡模式</h2>
+  <p>
+    解决 DNS 解析之后，另一类常见问题是“浏览器能正常访问海外网页，但命令行终端（Git、npm、Python）或桌面版 AI 客户端依然连不上”。这取决于客户端接管流量的层级：
+  </p>
+  <ul>
+    <li><strong>系统代理（System Proxy）</strong>：仅配置操作系统的 HTTP/SOCKS 代理端口，浏览器会遵循该设置，但大量命令行工具、桌面软件与游戏客户端会直接绕过系统代理。</li>
+    <li><strong>TUN 虚拟网卡模式</strong>：在操作系统网络层创建一块虚拟网卡，接管设备所有 TCP/UDP 流量并交由 Mihomo 内核按规则集分流。对开发者及桌面版 AI 用户而言，开启 TUN 模式配合 <code>geosite:cn</code> / <code>geoip:cn</code> 国内直连规则是最完整的方案。</li>
+  </ul>
+  <p>
+    在策略组划分上，建议将 <strong>ChatGPT（OpenAI）</strong>、<strong>Claude（Anthropic）</strong> 与 <strong>Gemini（Google AI）</strong> 单独归入 <code>AI</code> 策略组，绑定至非香港的支持地区节点（日本、新加坡、台湾或美国），避免自动测速切到香港节点导致风控拦截。
+  </p>
+
+  <h2 id="ai-troubleshooting">四、ChatGPT、Claude 与 Gemini 访问报错的四个底层排查方向</h2>
+  <p>
+    若确认 Mihomo 的 DNS 与 TUN 模式配置无误，但访问 AI 服务仍提示 <code>Access Denied</code>、<code>Unsupported Country</code> 或页面持续转圈，建议按以下四个方向逐一排查：
+  </p>
+  <ol>
+    <li><strong>出口地区不支持</strong>：OpenAI、Anthropic 与 Google Gemini 均对中国香港节点存在地区限制，必须通过独立 <code>AI</code> 规则组指向日本、新加坡、台湾、美国或欧洲节点。</li>
+    <li><strong>共享机房 IP 触发风控</strong>：大量用户共用同一个数据中心 IP 高频请求接口时，容易触发 Cloudflare 人机验证循环或封禁，切换负载更低或纯净度更高的落地节点通常可缓解。</li>
+    <li><strong>浏览器残留异常地区 Cookie</strong>：若此前在未开代理或香港节点下访问过目标站点，浏览器可能缓存了风控标记；切换正确地区节点后建议先用无痕模式测试验证。</li>
+    <li><strong>QUIC（UDP 443）丢包或绕过</strong>：现代浏览器默认优先尝试基于 UDP 的 HTTP/3（QUIC）。若节点 UDP 转发不佳或运营商晚高峰对 UDP 限速，页面容易卡死。在分流规则中屏蔽 <code>UDP 443</code> 让浏览器自动回退至 TCP HTTPS，往往能立刻改善加载异常。</li>
+  </ol>
+
+  <h2>五、IPLC / IEPL 专线与 BGP 中转在链路中的真实角色</h2>
+  <p>
+    DNS 与 Mihomo 分流解决的是<strong>“流量是否走对方向”</strong>，而底层线路架构决定的则是<strong>“晚高峰（20:00–23:00）丢包率与交互延迟”</strong>：
+  </p>
+  <ul>
+    <li><strong>普通公网直连</strong>：数据包直接穿越公共国际出口，晚高峰拥堵时易出现高丢包与断连。</li>
+    <li><strong>BGP 多线中转</strong>：先经国内三网优化入口机房转发至海外，有助于改善跨运营商绕行，但跨境段若仍走公网，特殊时段波动仍高于专线。</li>
+    <li><strong>IPLC / IEPL 私有专线</strong>：跨境段通过私有通道传输，理论上避开公共国际出口拥堵，晚高峰更利于维持低抖动。但必须明确区分：<strong>专线只负责把数据稳定送往海外机房，最终能否顺利访问 ChatGPT、Claude 或流媒体，仍取决于末端落地 IP 质量与客户端分流配置。</strong></li>
+  </ul>
+
+  <h2>六、如何选择合适机场</h2>
+  <p>
+    理解了 DNS 防污染、Mihomo 分流机制、AI 地区策略与底层线路差异后，评估代理服务只需抓住三个务实标准：一是提前确认目标档位是否开放通用订阅（基础档多默认采用官方自研客户端，高付费或审核档才开放 Clash/Mihomo 通用订阅）；二是坚持先用低门槛月付在自家宽带晚高峰连续验证一周；三是核清计费倍率、流量重置口径与设备限制，对稳定性有刚需的用户建议采用“主力月付 + 另一独立品牌不限时小包”的主备方案。
+  </p>
+  <p>
+    作为长期关注代理网络、节点线路与客户端配置的知识站，<strong>优选机场</strong>持续整理：
+  </p>
+  <ul>
+    <li>Clash 教程与 Mihomo（Clash Meta）配置指南</li>
+    <li>ChatGPT、Claude、Gemini 联网与地区风控问题</li>
+    <li>DNS 污染与 DNS 泄漏解决方案</li>
+    <li>IPLC / IEPL 专线与节点线路解析</li>
+    <li>机场选择指南、套餐对比与防跑路预警</li>
+  </ul>
+  <p>
+    帮助用户建立完整的网络加速知识体系。如果你正在研究 DNS 污染、分流机制或 AI 工具访问异常等问题，建议继续阅读 <a href="/knowledge/">优选机场知识库</a> 的相关专题内容。
+  </p>
+
+  <h2>常见问题解答（FAQ）</h2>
+  <div class="not-prose space-y-3 my-4">
+    {FAQS.map((item) => (
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">{item.q}</h3>
+        <p class="text-slate-600 leading-relaxed">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <KnowledgeSystemNav currentPath="/knowledge/dns-pollution-and-mihomo-guide/" />
+</ArticleLayout>

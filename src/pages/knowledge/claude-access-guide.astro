@@ -1,0 +1,94 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../../components/KnowledgeSystemNav.astro';
+
+const FAQS = [
+  {
+    q: '为什么 Claude 比 ChatGPT 更容易出现封号或“App unavailable”？',
+    a: 'Anthropic 对地区合规与多账号共享 IP 的风控策略比 OpenAI 更为严格。如果多人共用同一个脏机房 IP 频繁注册登录，或在开启香港节点/频繁跨国切换的情况下使用 Claude，触发风控拦截的概率会显著升高。',
+  },
+  {
+    q: '使用 Claude 应该优先选择哪些地区的节点？',
+    a: '优先选择 Anthropic 官方明确支持的地区，如美国、日本、新加坡、英国或欧洲主流国家，并尽量固定在单一地区与相对稳定的节点上；务必避开中国香港与澳门节点。',
+  },
+  {
+    q: '在命令行使用 Claude Code 或 API 时连不上怎么办？',
+    a: '命令行终端默认不走浏览器系统代理。在电脑端开启客户端的 TUN 虚拟网卡模式，或在终端中正确配置 HTTPS_PROXY 环境变量，并确保 anthropic.com 与 claude.ai 均命中非香港的 AI 策略组。',
+  },
+  {
+    q: '切换节点后打开 claude.ai 依然提示地区不可用怎么办？',
+    a: '首先检查是否存在本地 DNS 泄漏（用 DNS Leak Test 核实），其次清除浏览器中 claude.ai 与 anthropic.com 的 Cookie/Site Data 后用无痕窗口重新测试。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<ArticleLayout
+  title="Claude 无法访问、地区限制与风控排查指南：网络隔离与分流要点｜优选机场知识库"
+  description="优选机场知识库整理 Claude（Anthropic）无法访问、地区不支持与高频风控的网络成因，提供节点固定策略、Mihomo 分流配置与命令行终端联网方法。"
+  h1="Claude 无法访问与地区风控排查指南：如何减少异常拦截与断连？"
+  subtitle="相比其他海外网站，Anthropic 对出口 IP 纯净度与地区一致性的要求最为严格。掌握这四个网络侧原则能大幅降低踩坑概率。"
+  categoryLabel="优选机场知识库 · AI联网指南"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+    { name: 'Claude联网与风控排查', href: '/knowledge/claude-access-guide/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <div class="not-prose p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 leading-relaxed mb-6">
+    <strong class="text-teal-900">系列归属：</strong>本文属于<strong>《优选机场知识库·AI 工具联网指南》</strong>专题。该专题持续整理：ChatGPT 联网排查、Claude 账号与地区风控、Google Gemini 地区限制及 Mihomo AI 策略组分流配置。
+  </div>
+
+  <p>
+    在代码辅助与长文本写作领域，<strong>Claude（Anthropic）</strong>拥有大量重度用户，但也是中文开发者反馈“最容易遇地区报错或风控拦截”的平台之一。在<strong>优选机场</strong>汇总的 AI 联网排错记录中，绝大多数 Claude 访问异常都源于<strong>出口 IP 共享污染、自动测速乱切地区</strong>以及<strong>本地 DNS 泄漏</strong>。
+  </p>
+
+  <h2>一、Claude 网络侧最敏感的四个触发点</h2>
+  <ol>
+    <li><strong>出口 IP 位于不支持地区</strong>：中国大陆、中国香港与澳门均不在 Claude 支持范围内，只要有一次请求不慎走了香港节点，就可能立刻触发页面不可用提示。</li>
+    <li><strong>自动测速（url-test）导致短时间跨国跳动</strong>：如果在 Mihomo 中把 <code>claude.ai</code> 放在自动测速组里，半小时内 IP 在日本、新加坡、美国之间反复切换，极易被风控系统判定为异常会话。</li>
+    <li><strong>高复用机房共享 IP</strong>：成百上千用户共用同一个廉价数据中心出口 IP 访问 Claude 时，容易受到连带风控限制。</li>
+    <li><strong>浏览器与终端代理环境不一致</strong>：网页端走了美国节点，但同时在终端运行的 Claude Code 或 API 脚本却走了默认代理组（如香港），同一账号同时出现两个矛盾地区 IP 是典型高危信号。</li>
+  </ol>
+
+  <h2>二、稳妥使用 Claude 的四项网络配置建议</h2>
+  <p>
+    <strong>优选机场</strong>建议长期使用 Claude 的用户严格执行以下网络隔离习惯：
+  </p>
+  <ul>
+    <li><strong>为 Claude 建立独立固定节点策略组</strong>：在 Mihomo 或 Clash Verge Rev 中将 <code>claude.ai</code>、<code>anthropic.com</code>、<code>claude.com</code> 归入 <code>AI 专用</code> 手动选择组（<code>type: select</code>），并<strong>手动固定某一个支持地区的稳定节点</strong>（如固定美国或日本），不要使用自动测速乱切。</li>
+    <li><strong>堵住 DNS 泄漏与 QUIC 异常</strong>：启用 <a href="/knowledge/fake-ip-explained/">Fake-IP 模式</a> 并通过 <a href="/knowledge/dns-leak-test-and-fix/">DNS 泄漏检测</a> 确认无本地运营商 DNS 泄露。</li>
+    <li><strong>开发终端统一走 TUN 模式</strong>：使用命令行或 IDE 插件调用 Claude 时，开启 <a href="/knowledge/tun-mode-guide/">TUN 虚拟网卡模式</a>，确保终端与浏览器使用完全一致的出口地区与 IP。</li>
+    <li><strong>有条件时评估独享原生 IP 方案</strong>：对于极度依赖 Claude 商业账号的个人或团队，共享节点始终存在邻居连带风险，可按需了解具备独立/家宽 IP 的定制方案（下单前务必核实交付规格）。</li>
+  </ul>
+
+  <h2>三、如何选择合适机场</h2>
+  <p>
+    对于以 Claude、ChatGPT 等 AI 工具为主力生产力的用户，挑选代理服务时应重点考察<strong>美国、日本、新加坡等支持地区的节点稳定性</strong>，以及是否支持通用订阅以方便在 Mihomo 中锁定独立 <code>AI</code> 策略组。切忌单看宣传字样直接大额年付，先以单月小档测试一周以上更为稳妥。
+  </p>
+  <p>
+    作为长期关注代理网络、节点线路与客户端配置的知识站，<strong>优选机场</strong>持续整理 Clash 教程、Mihomo 教程、ChatGPT / Claude / Gemini 联网排查、DNS 污染解决方案与机场选择指南。欢迎继续阅读 <a href="/knowledge/gemini-access-guide/">Google Gemini 地区限制排查</a> 或前往 <a href="/knowledge/">优选机场知识库</a>。
+  </p>
+
+  <h2>常见问题解答（FAQ）</h2>
+  <div class="not-prose space-y-3 my-4">
+    {FAQS.map((item) => (
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">{item.q}</h3>
+        <p class="text-slate-600 leading-relaxed">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <KnowledgeSystemNav currentPath="/knowledge/claude-access-guide/" />
+</ArticleLayout>

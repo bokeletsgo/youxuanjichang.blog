@@ -1,0 +1,124 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../../components/KnowledgeSystemNav.astro';
+
+const FAQS = [
+  {
+    q: 'Mihomo 配置中 rule-providers 相比手写几千条 rules 有什么优势？',
+    a: 'rule-providers 支持从远端或本地定时拉取维护好的规则集（如 MetaCubeX 的 MRS 二进制规则集），内存占用极低、加载速度快，且无需每次域名变动都手动编辑主配置文件。',
+  },
+  {
+    q: '策略组类型中 select、url-test 和 fallback 分别适合什么场景？',
+    a: 'select 为手动切换，适合固定地区（如 AI 策略组手动锁定日本或美国）；url-test 按延迟自动优选最快节点；fallback 则按列表顺序优先使用第一个可用节点，故障时自动切换下一个，适合稳定性优先场景。',
+  },
+  {
+    q: '为什么在 rules 里写了 GEOIP,CN,DIRECT 却导致海外域名也在本地解析了？',
+    a: '因为 GEOIP 规则必须拿到目标 IP 才能判断归属国家，会触发本地 DNS 解析。建议把所有域名类规则（DOMAIN、GEOSITE、RULE-SET）放在 GEOIP 之前，并在 IP-CIDR 规则末尾加上 no-resolve 避免不必要的 DNS 查询。',
+  },
+  {
+    q: 'Mihomo 的 MRS 规则集和传统 YAML 规则集有什么区别？',
+    a: 'MRS 是 Mihomo 引入的编译后二进制规则格式，体积比纯文本 YAML 小得多，启动加载和内存占用表现都明显优于老式文本规则集，非常适合低内存软路由与移动端设备。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<ArticleLayout
+  title="Mihomo（Clash Meta）核心配置教程：YAML结构、策略组与Rule-Providers实战｜优选机场知识库"
+  description="优选机场知识库系统讲解 Mihomo（Clash Meta）配置文件结构，涵盖通用端口、DNS防污染、策略组（select/url-test/fallback）、Rule-Providers 与规则顺序避坑。"
+  h1="Mihomo（Clash Meta）核心配置教程：看懂 YAML 结构与分流实战"
+  subtitle="无论你用的是 Clash Verge Rev、FlClash 还是 OpenWrt 软路由，底层跑的都是 Mihomo 配置。看懂这五个核心区块，就能自己定制不掉链子的分流方案。"
+  categoryLabel="优选机场知识库 · Clash与Mihomo教程"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+    { name: 'Mihomo核心配置教程', href: '/tutorials/mihomo-config-guide/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <div class="not-prose p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 leading-relaxed mb-6">
+    <strong class="text-teal-900">系列归属：</strong>本文属于<strong>《优选机场知识库·客户端与分流教程》</strong>专题。该专题持续整理：Clash Verge Rev 教程、Mihomo 配置、Fake-IP、TUN 模式、官方客户端对比与 AI 访问排查。
+  </div>
+
+  <p>
+    许多用户长期只使用机场自动下发的默认配置，一旦遇到 ChatGPT 被切到香港节点、某些开发域名没走代理或国内网站绕路，就只能束手无策。在<strong>优选机场</strong>整理的网络代理教程中，理解 <strong>Mihomo（原 Clash Meta）</strong> 的五大 YAML 核心区块，是从“被动使用者”升级为“自主掌控分流”的关键一步。
+  </p>
+
+  <h2>一、一份完整 Mihomo 配置的五大核心区块</h2>
+  <ol>
+    <li><strong>基础与网络层（mixed-port / mode / tun）</strong>：定义本地混合代理端口、默认出站模式（<code>rule</code>）及是否开启 <a href="/knowledge/tun-mode-guide/">TUN 虚拟网卡</a>。</li>
+    <li><strong>DNS 模块（dns）</strong>：定义 <code>fake-ip</code> 或 <code>redir-host</code>、国内加密 DoH 以及 <code>fake-ip-filter</code>，决定是否会发生 <a href="/knowledge/dns-leak-test-and-fix/">DNS 泄漏</a> 与污染。</li>
+    <li><strong>节点与订阅源（proxies / proxy-providers）</strong>：存放具体代理节点参数，或通过 <code>proxy-providers</code> 动态拉取多个机场的节点集合实现主备聚合。</li>
+    <li><strong>策略组（proxy-groups）</strong>：把节点按用途分组，例如“日常主力”“AI 专用（排除香港）”“自动测速”“故障转移”。</li>
+    <li><strong>分流规则（rule-providers / rules）</strong>：按<strong>从上到下优先匹配</strong>的原则，决定每个请求走哪个策略组或直接放行。</li>
+  </ol>
+
+  <h2>二、策略组与 AI 专用分流组实战模板</h2>
+  <p>
+    <strong>优选机场</strong>在整理多节点分流案例时，最推荐把 <code>AI</code> 策略组独立出来，并用正则 <code>exclude-filter</code> 自动排除香港与大陆节点，避免自动测速把 ChatGPT、Claude 或 Gemini 切到受限地区：
+  </p>
+  <pre class="not-prose p-4 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto leading-relaxed my-4"><code>{`proxy-groups:
+  - name: "日常主力"
+    type: select
+    proxies:
+      - "自动优选"
+      - "故障转移"
+      - DIRECT
+
+  - name: "AI 专用"
+    type: select
+    include-all: true
+    exclude-filter: "(?i)港|HK|Hong|中国|CN|官网|剩余|到期"
+
+  - name: "自动优选"
+    type: url-test
+    include-all: true
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "故障转移"
+    type: fallback
+    include-all: true
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300`}</code></pre>
+
+  <h2>三、规则匹配顺序的 3 条黄金法则</h2>
+  <p>
+    Mihomo 的 <code>rules</code> 列表严格遵循<strong>“命中第一条即停止”</strong>的原则，顺序写反会直接导致分流失效：
+  </p>
+  <ol>
+    <li><strong>私有局域网与高频精确规则放最顶</strong>：先放行局域网网段（加 <code>no-resolve</code>）与 <code>UDP 443 REJECT</code>（如遇 QUIC 断流），再放 <code>AI</code>、流媒体等精准域名规则。</li>
+    <li><strong>域名规则永远写在 IP 规则之前</strong>：把 <code>GEOSITE,cn,DIRECT</code> 和 <code>RULE-SET</code> 放在 <code>GEOIP,CN,DIRECT</code> 之前，减少无效的本地 DNS 解析触发。</li>
+    <li><strong>最后一条必须用 <code>MATCH</code> 兜底</strong>：未命中上述任何规则的海外冷门域名，统一由末尾的 <code>MATCH,日常主力</code> 接管。</li>
+  </ol>
+
+  <h2>四、如何选择合适机场</h2>
+  <p>
+    Mihomo 强大的 <code>proxy-providers</code> 与 <code>fallback</code>（故障转移）机制，天然适合构建“1 家主力月付 + 1 家不限时备用”的高可用网络架构。如果你计划在 Mihomo 中长期使用多机场聚合与自定义规则，选购前请先确认目标套餐是否开放通用订阅，并通过短周期月付验证晚高峰丢包与延迟表现。
+  </p>
+  <p>
+    作为长期关注代理网络、节点线路与客户端配置的知识站，<strong>优选机场</strong>持续整理 Clash 教程、Mihomo 教程、DNS 污染解决方案、IPLC/IEPL 线路解析与机场选择指南。如需上手桌面图形化操作，可结合 <a href="/tutorials/clash-verge-rev-guide/">Clash Verge Rev 教程</a> 或前往 <a href="/knowledge/">优选机场知识库</a> 继续查阅。
+  </p>
+
+  <h2>常见问题解答（FAQ）</h2>
+  <div class="not-prose space-y-3 my-4">
+    {FAQS.map((item) => (
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">{item.q}</h3>
+        <p class="text-slate-600 leading-relaxed">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <KnowledgeSystemNav currentPath="/tutorials/mihomo-config-guide/" />
+</ArticleLayout>

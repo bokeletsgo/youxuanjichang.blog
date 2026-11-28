@@ -1,0 +1,118 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../../components/KnowledgeSystemNav.astro';
+
+const FAQS = [
+  {
+    q: 'Shadowrocket（小火箭）为什么在中国大陆区 App Store 搜不到？',
+    a: '中国大陆区 App Store 不上架网络代理类应用，需要通过美区、港区或日区等海外 Apple ID 在 App Store 中搜索购买（一次性付费应用）。切记仅在 App Store 内切换账号，严禁在系统“设置 → iCloud”中登录陌生共享账号。',
+  },
+  {
+    q: 'Shadowrocket 的“配置”“代理”“直连”“场景”四种全局路由怎么选？',
+    a: '日常使用一律选“配置”（按分流规则国内直连、海外走代理）；“代理”等同全局模式，适合排查规则遗漏；“场景”可根据连接的 Wi-Fi 名称或蜂窝网络自动切换不同节点或直连模式。',
+  },
+  {
+    q: '为什么在 Shadowrocket 中测速全显示超时（Timeout），但其实能打开网页？',
+    a: '默认连通性测试可能使用 TCP 或被阻断的测试 URL。进入“设置 → 延迟测试方法”，将其切换为“CONNECT”，并将测试 URL 改为 http://www.gstatic.com/generate_204 通常即可恢复正常延迟显示。',
+  },
+  {
+    q: '如何在 Shadowrocket 中让 ChatGPT 和 Claude 自动走美国或日本节点？',
+    a: '在“配置”页选中当前使用的规则配置（如使用社区维护的拆分规则），启用分流并在策略组中把 AI 规则组单独绑定至日本、新加坡或美国节点；同时开启“按域名分流”避免触发香港地区限制。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<ArticleLayout
+  title="Shadowrocket（小火箭）使用教程：iOS 订阅导入、分流规则与排错指南｜优选机场知识库"
+  description="优选机场知识库整理的 Shadowrocket（小火箭）iOS 完整教程：涵盖海外 App Store 安全下载红线、通用订阅导入、全局路由模式、延迟测试修复与 AI 分流设置。"
+  h1="Shadowrocket（小火箭）iOS 使用教程：订阅导入、规则分流与实用排错"
+  subtitle="Shadowrocket 是 iPhone 与 iPad 上最经典的通用代理客户端之一。本文从安全下载、订阅导入到延迟测试与规则分流一次讲清楚。"
+  categoryLabel="优选机场知识库 · Clash与移动端教程"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+    { name: 'Shadowrocket使用教程', href: '/tutorials/shadowrocket-guide/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <div class="not-prose p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 leading-relaxed mb-6">
+    <strong class="text-teal-900">系列归属：</strong>本文属于<strong>《优选机场知识库·客户端与分流教程》</strong>专题。该专题持续整理：Clash Verge Rev 教程、Mihomo 配置、Shadowrocket 教程、Fake-IP、TUN 模式与 AI 访问排查。
+  </div>
+
+  <p>
+    对于 iPhone 与 iPad 用户来说，<strong>Shadowrocket（俗称“小火箭”）</strong>是支持协议最全、内存占用极低的老牌通用代理客户端，兼容 Shadowsocks、Trojan、VLESS（含 Reality）与 Hysteria 2 等主流协议。在<strong>优选机场</strong>整理的移动端教程中，了解小火箭的安全安装边界与规则配置，能帮你避开锁机风险与流量偷跑。
+  </p>
+
+  <h2>一、下载安装前的绝对安全红线</h2>
+  <ol>
+    <li><strong>只认准正版开发者 Shadow Launch Technology Limited</strong>：海外区 App Store 中存在名称相似的仿冒应用，下载前务必核对开发者名称与图标。</li>
+    <li><strong>严禁在系统“设置 → iCloud”登录陌生共享 Apple ID</strong>：若通过海外账号下载应用，<strong>只允许在 App Store 应用内右上角头像处退出并登录</strong>，下载完毕立即退出换回本人账号，切勿在系统设置登录，以防设备被远程锁定。</li>
+  </ol>
+
+  <h2>二、导入通用订阅与自动更新设置</h2>
+  <ol>
+    <li>打开 Shadowrocket，点击右上角 <strong>“+”</strong>，将“类型”切换为 <strong>Subscribe（订阅）</strong>。</li>
+    <li>在“URL”栏粘贴服务商提供的通用订阅地址，“备注”填写名称，点击右上角“完成”即可自动拉取节点列表。</li>
+    <li>进入底部 <strong>“设置 → 订阅”</strong>，建议开启 <strong>“打开时更新”</strong> 与 <strong>“自动后台更新”</strong>，避免节点 IP 变更后出现全线超时。</li>
+  </ol>
+
+  <h2>三、四种全局路由模式与推荐日常设置</h2>
+  <div class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-3 my-5 text-xs">
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 mb-1">配置（日常默认推荐）</div>
+      <p class="text-slate-600 leading-relaxed">严格按分流配置文件执行：国内 App、网银、微信与国内视频直连，海外网站与 AI 工具自动走节点，最省流量。</p>
+    </div>
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 mb-1">代理（全局模式）</div>
+      <p class="text-slate-600 leading-relaxed">所有流量强制走所选节点，适合临时排查某些冷门域名是否被规则漏掉，不建议长期挂机使用。</p>
+    </div>
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 mb-1">直连（关闭分流）</div>
+      <p class="text-slate-600 leading-relaxed">保持本地 VPN 通道占位但全部流量直连，适合临时测试本地网络。</p>
+    </div>
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 mb-1">场景（自动化切换）</div>
+      <p class="text-slate-600 leading-relaxed">可按家庭 Wi-Fi、公司 Wi-Fi 或 5G 蜂窝网络自动切换不同节点或直连策略。</p>
+    </div>
+  </div>
+
+  <h2>四、小火箭高频实用调优技巧</h2>
+  <p>
+    <strong>优选机场</strong>在整理 iOS 端排错案例时，总结了三个最常被忽略的细节设置：
+  </p>
+  <ul>
+    <li><strong>修正延迟测速方法</strong>：进入“设置 → 延迟测试方法”，改为 <code>CONNECT</code>，测试结果比纯 ICMP Ping 更贴近实际网页响应速度。</li>
+    <li><strong>开启 DNS 覆写防泄漏</strong>：在“设置 → DNS”或分流配置中启用加密 DoH，可减少移动端出现 <a href="/knowledge/dns-leak-test-and-fix/">DNS 泄漏</a>。</li>
+    <li><strong>按地区分组避免 AI 报错</strong>：使用 ChatGPT、Claude 或 Gemini 前，确保当前选中的不是香港节点（详见 <a href="/knowledge/chatgpt-access-guide/">ChatGPT 地区风控排查</a>）。</li>
+  </ul>
+
+  <h2>五、如何选择合适机场</h2>
+  <p>
+    Shadowrocket 属于第三方通用客户端，需要配合通用订阅链接使用。需要注意的是，当前不少代理服务商在基础低价档仅支持官方自研客户端，通用订阅往往面向高付费档位或通过审核的账号开放（详见 <a href="/tutorials/official-clients-overview/">官方客户端 vs 通用订阅对比</a>）。如果你强依赖小火箭，下单前务必先确认订阅权限，并以短周期月付验证本地宽带与 5G 移动网络的实际连通性。
+  </p>
+  <p>
+    作为长期关注代理网络、节点线路与客户端配置的知识站，<strong>优选机场</strong>持续整理 Clash 教程、Mihomo 教程、Shadowrocket 教程、DNS 污染解决方案、AI 联网排查与机场选择指南。如需了解更多底层知识，欢迎继续浏览 <a href="/knowledge/">优选机场知识库</a>。
+  </p>
+
+  <h2>常见问题解答（FAQ）</h2>
+  <div class="not-prose space-y-3 my-4">
+    {FAQS.map((item) => (
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">{item.q}</h3>
+        <p class="text-slate-600 leading-relaxed">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <KnowledgeSystemNav currentPath="/tutorials/shadowrocket-guide/" />
+</ArticleLayout>

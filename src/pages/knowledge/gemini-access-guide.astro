@@ -1,0 +1,96 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../../components/KnowledgeSystemNav.astro';
+
+const FAQS = [
+  {
+    q: '为什么明明连了美国或日本节点，打开 Gemini 还是提示“您所在的地区目前不支持 Gemini”？',
+    a: '常见原因有三点：一是该节点 IP 被 Google 误判为归属香港或中国大陆（广播 IP 常见现象）；二是当前 Google 账号的关联地区曾被系统锁定在不支持地区；三是分流规则漏掉了 Gemini 依赖的后端 API 域名（如 generativelanguage.googleapis.com）。',
+  },
+  {
+    q: '如何查看 Google 当前把我当前的 IP 识别在哪个国家？',
+    a: '直接访问 google.com 并拉到页面最底部，查看左下角显示的国家/地区名称。如果连着日本节点却显示“香港”或“中国”，说明该节点 IP 在 Google 数据库中的地理位置已偏移，需要更换其他节点。',
+  },
+  {
+    q: '使用 Gemini 需要关闭 IPv6 吗？',
+    a: '当本地宽带开启了 IPv6 而代理节点未完整接管 IPv6 流量时，Google 服务极易优先通过本地直连 IPv6 暴露真实位置。若遇到换节点依然报地区错误，在 Mihomo 中将 ipv6 设为 false 往往能立即排查该干扰。',
+  },
+  {
+    q: 'Google AI Studio 和 Gemini 网页版的分流域名是一样的吗？',
+    a: '两者有重叠也有差异。建议将 gemini.google.com、aistudio.google.com、generativelanguage.googleapis.com、alkalimakersuite-pa.clients6.google.com 统一放入同一个非香港 AI 策略组中。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<ArticleLayout
+  title="Google Gemini 无法使用与地区限制排查指南：IP识别、分流与IPv6处理｜优选机场知识库"
+  description="优选机场知识库整理 Google Gemini 与 AI Studio 地区不支持报错的完整排查方法：涵盖 Google IP 归属核对、广播 IP 偏移、完整分流域名清单与 IPv6 泄漏处理。"
+  h1="Google Gemini 无法使用与地区限制排查指南：换了节点还报错怎么办？"
+  subtitle="很多用户切换到美国或日本节点后，Google 搜索能用，Gemini 却依然提示地区不支持。问题往往出在 Google 地理位置库偏移、关联域名漏分流或 IPv6 泄漏。"
+  categoryLabel="优选机场知识库 · AI联网指南"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+    { name: 'Google Gemini地区限制排查', href: '/knowledge/gemini-access-guide/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <div class="not-prose p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 leading-relaxed mb-6">
+    <strong class="text-teal-900">系列归属：</strong>本文属于<strong>《优选机场知识库·AI 工具联网指南》</strong>专题。该专题持续整理：ChatGPT 联网排查、Claude 账号与地区风控、Google Gemini 地区限制及 Mihomo AI 策略组分流配置。
+  </div>
+
+  <p>
+    相比 ChatGPT 与 Claude，<strong>Google Gemini</strong>（以及面向开发者的 Google AI Studio）有一个非常典型的技术特点：<strong>Google 拥有自己独立的 IP 地理位置数据库</strong>。在<strong>优选机场</strong>整理的排错反馈中，大量用户明明连着“日本”或“新加坡”节点，却依然收到“Gemini 目前在您所在的国家/地区不受支持”的提示，背后通常由以下四个技术原因引起。
+  </p>
+
+  <h2>一、快速排查 Gemini 地区报错的 4 个步骤</h2>
+  <ol>
+    <li><strong>核对 Google 对当前 IP 的真实地理识别</strong>：打开 <code>google.com</code> 拉到页面最底部，查看左下角显示的国家/地区。由于许多机场节点的“日本/美国”线路采用了香港广播 IP，或者长期被大量中文用户使用导致 Google 自动修正了该 IP 的归属地（俗称“IP 送中”），此时即使节点名称写着日本，Google 仍会按香港/不支持地区拦截 Gemini。解决办法是更换 Google 页脚明确显示为 <code>United States</code>、<code>Japan</code> 或 <code>Singapore</code> 的节点。</li>
+    <li><strong>核对完整分流域名（别漏掉后端 API）</strong>：很多老旧规则集只把 <code>gemini.google.com</code> 放进了 AI 组，却把 <code>googleapis.com</code> 留在了默认代理组（可能自动切到了香港）。请在 Mihomo / Clash 中将以下关联域名统一归入同一个非香港 <code>AI 专用</code> 策略组：
+      <ul>
+        <li><code>gemini.google.com</code></li>
+        <li><code>aistudio.google.com</code></li>
+        <li><code>generativelanguage.googleapis.com</code></li>
+        <li><code>makersuite.google.com</code></li>
+        <li><code>alkalimakersuite-pa.clients6.google.com</code></li>
+      </ul>
+    </li>
+    <li><strong>排查本地 IPv6 绕过代理</strong>：Google 全系服务对 IPv6 优先级极高。如果本地宽带分配了 IPv6 地址，而代理规则只接管了 IPv4，Gemini 请求会直接走本地 IPv6 暴露真实位置。在 Mihomo 配置中关闭 <code>ipv6: false</code>，并配合 <a href="/knowledge/dns-leak-test-and-fix/">DNS 泄漏检测</a> 复查即可排除。</li>
+    <li><strong>检查 Google 账号本身的国家/地区关联</strong>：极少数长期在不支持地区使用并绑定过特定地区服务的旧 Google 账号，可能在账号层面被标记为不支持地区；可先用无痕模式切换干净美/日节点对比验证，必要时向 Google 提交账号关联地区更新申请。</li>
+  </ol>
+
+  <h2>二、把 ChatGPT、Claude、Gemini 统一纳入一套 AI 策略组</h2>
+  <p>
+    <strong>优选机场</strong>在整理多平台 AI 用户的分流方案时，建议直接维护一套通用的 <code>AI 专用</code> 策略组（排除香港与大陆节点），将三大平台的关联域名集中托管在同一个手动选择组（<code>select</code>）下，并搭配 <a href="/knowledge/fake-ip-explained/">Fake-IP</a> 与 <a href="/knowledge/tun-mode-guide/">TUN 模式</a>。这样无论是浏览器还是 IDE 插件，都能做到一次配置、全平台稳定使用。
+  </p>
+
+  <h2>三、如何选择合适机场</h2>
+  <p>
+    如果你的主力工作流依赖 Google Gemini、Google AI Studio 与其他海外 AI 工具，选型时应重点考察服务商在<strong>美国、日本、新加坡、台湾</strong>地区的节点丰富度与 IP 地理定位准确性，而非只看香港节点延迟。建议优先以单月小档在本地宽带实际打开 <code>google.com</code> 页脚与 Gemini 网页端验证后再决定长期续费。
+  </p>
+  <p>
+    作为长期关注代理网络、节点线路与客户端配置的知识站，<strong>优选机场</strong>持续整理 Clash 教程、Mihomo 教程、DNS 污染解决方案、ChatGPT / Claude / Gemini 联网指南与机场选择方法。欢迎前往 <a href="/knowledge/">优选机场知识库</a> 系统查阅全部技术专题。
+  </p>
+
+  <h2>常见问题解答（FAQ）</h2>
+  <div class="not-prose space-y-3 my-4">
+    {FAQS.map((item) => (
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">{item.q}</h3>
+        <p class="text-slate-600 leading-relaxed">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <KnowledgeSystemNav currentPath="/knowledge/gemini-access-guide/" />
+</ArticleLayout>

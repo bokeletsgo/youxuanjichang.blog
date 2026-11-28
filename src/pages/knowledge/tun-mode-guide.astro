@@ -1,0 +1,121 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../../components/KnowledgeSystemNav.astro';
+
+const FAQS = [
+  {
+    q: '开启 TUN 模式后，还需要同时开启“系统代理”吗？',
+    a: '通常不需要同时开启。TUN 模式已经在系统网络层接管了全部流量，同时开启系统代理有时反而会造成部分软件（如浏览器扩展或本地开发服务）出现重复代理或端口冲突。',
+  },
+  {
+    q: 'Windows 上 Clash Verge Rev 无法开启 TUN 模式怎么办？',
+    a: 'TUN 模式需要创建虚拟网卡，必须具备系统管理员权限或安装配套的服务模式（Service Mode）。在客户端设置中先安装并启用 Service Mode，再打开 TUN 开关即可生效。',
+  },
+  {
+    q: 'TUN 模式中的 stack（协议栈）选 system、gvisor 还是 mixed？',
+    a: '一般推荐 mixed（TCP 走 system 栈性能高，UDP 走 gvisor 栈兼容性好）；如果遇到系统防火墙冲突或蓝屏，可切换为纯 gvisor；追求极致吞吐且系统环境干净时可选 system。',
+  },
+  {
+    q: '开启 TUN 模式会更耗电或占用更高 CPU 吗？',
+    a: '相比仅代理浏览器的系统代理，TUN 模式需要处理设备所有经过虚拟网卡的数据包（包括直连流量），在高吞吐下载时会略微增加 CPU 占用，但日常办公与网页浏览几乎感知不到明显差异。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<ArticleLayout
+  title="代理客户端 TUN 虚拟网卡模式详解：与系统代理的区别及排错指南｜优选机场知识库"
+  description="优选机场知识库深入解析 Mihomo / Clash TUN 虚拟网卡模式的工作原理、与系统代理的差异、protocol stack 选择（system/gvisor/mixed）及局域网访问排错。"
+  h1="代理客户端 TUN 虚拟网卡模式详解：什么时候必须开启？怎么配最稳？"
+  subtitle="浏览器能上外网，但终端 Git、Python、Docker 或桌面端 AI 应用却连不上？开启 TUN 模式是从根源解决应用绕过代理的关键。"
+  categoryLabel="优选机场知识库 · 客户端与网络接管"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+    { name: 'TUN虚拟网卡模式详解', href: '/knowledge/tun-mode-guide/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <div class="not-prose p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 leading-relaxed mb-6">
+    <strong class="text-teal-900">系列归属：</strong>本文属于<strong>《优选机场知识库·DNS 与网络解析》</strong>专题。该专题持续整理：DNS 污染、DNS 泄漏、Fake-IP、TUN 模式、Mihomo 配置、Clash 教程与 AI 工具访问排查。
+  </div>
+
+  <p>
+    在<strong>优选机场</strong>整理的桌面端技术问答中，“为什么 Chrome 能打开 GitHub，但终端里的 <code>git clone</code> 或 <code>pip install</code> 却一直超时？”是最经典的新手困惑之一。原因并不复杂：普通的“系统代理”只是一种礼貌的约定，很多命令行工具和桌面软件根本不理会它；而 <strong>TUN（虚拟网卡）模式</strong>则是网络层的强制接管。
+  </p>
+
+  <h2>一、系统代理 vs TUN 虚拟网卡模式：核心差异对比</h2>
+  <div class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-4 my-5 text-xs">
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 text-sm mb-1.5">系统代理（应用层 HTTP/SOCKS）</div>
+      <ul class="space-y-1.5 text-slate-600 list-disc pl-4 leading-relaxed">
+        <li><strong>接管范围</strong>：仅对主动读取系统代理设置的软件生效（如浏览器）。</li>
+        <li><strong>局限</strong>：终端 CLI、多数游戏客户端、部分 Electron 桌面应用及 UDP 流量会直接绕过。</li>
+        <li><strong>权限</strong>：无需管理员权限，开箱即用。</li>
+      </ul>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 text-sm mb-1.5">TUN 模式（网络层虚拟网卡）</div>
+      <ul class="space-y-1.5 text-slate-600 list-disc pl-4 leading-relaxed">
+        <li><strong>接管范围</strong>：接管整台设备发出的所有 TCP、UDP 与 ICMP 流量，再按分流规则处理。</li>
+        <li><strong>优势</strong>：命令行终端、桌面 AI 客户端、游戏与 DNS 请求统一受控，几乎不漏流量。</li>
+        <li><strong>权限</strong>：需管理员权限或安装 Service Mode 服务组件。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>二、Mihomo 中 TUN 模式的标准配置参数</h2>
+  <p>
+    <strong>优选机场</strong>在总结 Windows 与 macOS 配置实践时，推荐以下通用且稳定的 Mihomo TUN 参数组合：
+  </p>
+  <pre class="not-prose p-4 rounded-xl bg-slate-900 text-slate-100 text-xs overflow-x-auto leading-relaxed my-4"><code>{`tun:
+  enable: true
+  stack: mixed
+  auto-route: true
+  auto-detect-interface: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+  strict-route: true`}</code></pre>
+  <ul>
+    <li><code>stack: mixed</code>：兼顾 TCP 吞吐性能（system 栈）与 UDP 稳定性（gvisor 栈），适合绝大多数用户。</li>
+    <li><code>auto-route: true</code> 与 <code>auto-detect-interface: true</code>：自动配置系统默认路由表并识别物理出口网卡，避免 Wi-Fi 切换有线网后断流。</li>
+    <li><code>dns-hijack</code>：强制劫持发往 53 端口的明文 DNS 请求，配合 <a href="/knowledge/fake-ip-explained/">Fake-IP 模式</a> 可有效堵住 <a href="/knowledge/dns-leak-test-and-fix/">DNS 泄漏</a>。</li>
+  </ul>
+
+  <h2>三、开启 TUN 模式后的 3 个常见排错场景</h2>
+  <ol>
+    <li><strong>公司内网 VPN 或游戏加速器冲突</strong>：两款同时创建虚拟网卡并修改默认路由的软件不可并行运行，使用公司 VPN 前务必先关闭代理客户端的 TUN 开关。</li>
+    <li><strong>局域网 NAS、打印机或手机投屏连不上</strong>：在规则顶部保留 <code>IP-CIDR,192.168.0.0/16,DIRECT,no-resolve</code> 等私有网段直连规则，并将 <code>*.lan</code>、<code>*.local</code> 加入 <code>fake-ip-filter</code>。</li>
+    <li><strong>开启后依然无法接管 WSL2 / 虚拟机流量</strong>：在 Windows 下使用 WSL2 时，可将 <code>.wslconfig</code> 中的网络模式设为 <code>mirrored</code>（镜像网络），即可与宿主机 TUN 路由无缝协同。</li>
+  </ol>
+
+  <h2>四、如何选择合适机场</h2>
+  <p>
+    TUN 模式能把设备上的 UDP 与终端流量全部交由代理通道处理，因此对节点的 UDP 转发能力（如游戏与语音场景）以及晚高峰稳定性提出了更高要求。选购服务时，如果依赖 Clash Verge Rev 或 Mihomo 的 TUN 模式，务必提前确认套餐是否支持通用订阅，并优先按月付在本地宽带实际测试。
+  </p>
+  <p>
+    作为长期关注代理网络、节点线路与客户端配置的知识站，<strong>优选机场</strong>持续整理 Clash 教程、Mihomo 教程、DNS 污染与 TUN 模式解析、AI 联网排查与机场选择指南。下一步可直接阅读 <a href="/tutorials/clash-verge-rev-guide/">Clash Verge Rev 实操教程</a> 或返回 <a href="/knowledge/">优选机场知识库</a>。
+  </p>
+
+  <h2>常见问题解答（FAQ）</h2>
+  <div class="not-prose space-y-3 my-4">
+    {FAQS.map((item) => (
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">{item.q}</h3>
+        <p class="text-slate-600 leading-relaxed">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <KnowledgeSystemNav currentPath="/knowledge/tun-mode-guide/" />
+</ArticleLayout>

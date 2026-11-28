@@ -1,0 +1,107 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../../components/KnowledgeSystemNav.astro';
+
+const FAQS = [
+  {
+    q: '开启代理后，DNS Leak Test 只要显示非国内 DNS 就算没有泄漏吗？',
+    a: '不一定。理想状态是返回的 DNS 服务器地区与当前代理节点一致，或为可信的加密公共 DNS（如 Cloudflare/Google）且不混杂任何中国大陆运营商 DNS。如果列表中同时出现本地电信/联通/移动 DNS 与海外 DNS，依然属于部分 DNS 泄漏。',
+  },
+  {
+    q: '为什么开启了全局模式，依然检测到本地 DNS 泄漏？',
+    a: '常见原因有两点：一是浏览器开启了自带的安全 DNS（DoH）且指向国内服务商，绕过了客户端接管；二是未开启 TUN 模式且应用通过系统原生 UDP 53 直接发出了 DNS 查询。',
+  },
+  {
+    q: '修复 DNS 泄漏后，国内网站加载变慢怎么办？',
+    a: '这是把所有域名都交给了海外 DNS 解析所致。正确做法是在 Mihomo 中使用 fake-ip 模式，并让 nameserver 使用国内加密 DoH 处理国内直连域名，海外域名由远端节点自动解析，兼顾防泄漏与国内 CDN 速度。',
+  },
+  {
+    q: '手机端（Android / iOS）也会发生 DNS 泄漏吗？',
+    a: '会。移动端的“私人 DNS（Android）”或运营商 IPv6 DNS 推送有时会绕过部分代理规则。排查时可先在手机浏览器做一次 DNS Leak Test，必要时在代理客户端内开启防泄漏选项或关闭系统冲突的私人 DNS。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<ArticleLayout
+  title="DNS泄漏是什么？检测方法、常见成因与Mihomo彻底修复指南｜优选机场知识库"
+  description="优选机场知识库详解DNS泄漏（DNS Leak）原理、在线检测步骤、IPv6与浏览器DoH冲突排查以及Mihomo（Clash Meta）防泄漏配置方案。"
+  h1="DNS 泄漏是什么？完整检测方法与 Mihomo / 系统级修复指南"
+  subtitle="很多时候你以为流量已经全程走海外节点，实际上域名解析请求却悄悄回到了本地运营商 DNS。本文教你如何检测并彻底堵住泄漏路径。"
+  categoryLabel="优选机场知识库 · DNS与网络解析"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+    { name: 'DNS泄漏检测与修复', href: '/knowledge/dns-leak-test-and-fix/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <div class="not-prose p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 leading-relaxed mb-6">
+    <strong class="text-teal-900">系列归属：</strong>本文属于<strong>《优选机场知识库·DNS 与网络解析》</strong>专题。该专题持续整理：DNS 污染、DNS 泄漏、Fake-IP、TUN 模式、Mihomo 配置、Clash 教程与 AI 工具访问排查。
+  </div>
+
+  <p>
+    在<strong>优选机场</strong>整理的各类网络排错案例中，“DNS 泄漏（DNS Leak）”是最容易被忽视的隐性问题之一。用户往往看到 IP 查询网站已经显示为日本或美国，就以为万事大吉，却在登录 ChatGPT、Claude 或流媒体平台时频繁触发地区风控或人机验证循环。
+  </p>
+
+  <h2>一、DNS 泄漏与 DNS 污染有什么区别？</h2>
+  <p>
+    两者都发生在域名解析阶段，但成因和表现完全不同：
+  </p>
+  <ul>
+    <li><strong>DNS 污染</strong>：明文查询被中间链路篡改，返回了错误或不可达的假 IP，导致网页直接打不开（详见 <a href="/knowledge/dns-pollution-and-mihomo-guide/">DNS 污染与 Mihomo 分流原理解析</a>）。</li>
+    <li><strong>DNS 泄漏</strong>：虽然网页正文流量走了海外代理节点，但“查询域名对应哪个 IP”这一步请求却绕开了代理隧道，直接发给了本地宽带运营商 DNS。结果是本地网络能看到你访问了哪些域名，同时海外目标平台也会检测到你的出口 IP 与 DNS 来源地区不一致。</li>
+  </ul>
+
+  <h2>二、如何 1 分钟检测是否存在 DNS 泄漏？</h2>
+  <ol>
+    <li><strong>开启代理并选定目标节点</strong>：例如连接至日本或新加坡节点，确认当前处于日常使用的规则模式或全局模式。</li>
+    <li><strong>访问在线 DNS 检测工具</strong>：在浏览器打开常见公开检测站点（如 <code>browserleaks.com/dns</code> 或 <code>ipleak.net</code>），点击执行扩展测试（Extended Test）。</li>
+    <li><strong>核对返回的 DNS 服务器列表</strong>：
+      <ul>
+        <li><strong>正常状态</strong>：列表中只出现与代理节点同地区（或代理服务商上游）的海外 DNS 服务器，不出现任何中国大陆运营商（China Telecom / Unicom / Mobile）或国内公共 DNS（114、223.5.5.5 等）。</li>
+        <li><strong>存在泄漏</strong>：结果中出现了中国大陆 IP 或本地宽带运营商 DNS，说明域名解析请求正在绕过代理隧道。</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h2>三、引发 DNS 泄漏的四大常见原因与修复方法</h2>
+  <p>
+    <strong>优选机场</strong>在梳理桌面端与移动端排错记录时发现，绝大多数 DNS 泄漏都集中在以下四个环节：
+  </p>
+  <ol>
+    <li><strong>客户端未启用 Fake-IP 且未正确分流远程解析</strong>：在 Mihomo（Clash Meta）中，若使用 <code>redir-host</code> 模式但把所有域名都交给了本地 DNS，就会直接产生泄漏。最稳妥的修复方式是在配置中启用 <code>enhanced-mode: fake-ip</code>，让海外域名交由远端节点解析（具体机制见 <a href="/knowledge/fake-ip-explained/">Fake-IP 工作原理详解</a>）。</li>
+    <li><strong>浏览器内置“安全 DNS（DoH）”抢先解析</strong>：Chrome、Edge、Firefox 默认可能开启“使用安全 DNS”并自动选择国内 DoH 服务器，绕过本地系统代理。进入浏览器设置 → 隐私和安全 → 安全 → 关闭“使用安全 DNS”，交回给代理客户端统一管理即可解决。</li>
+    <li><strong>未开启 TUN 模式导致系统原生请求逃逸</strong>：仅使用系统代理时，部分后台组件或 WebRTC 请求会直接走系统网卡 DNS。配合开启 <a href="/knowledge/tun-mode-guide/">TUN 虚拟网卡模式</a>，可把所有 UDP 53 DNS 请求统一收拢进代理内核处理。</li>
+    <li><strong>本地宽带开启了 IPv6 但代理节点不支持 IPv6</strong>：当设备拿到运营商分配的 IPv6 地址与 IPv6 DNS 时，浏览器可能优先走本地 IPv6 链路发出 DNS 查询。可在 Mihomo 配置中关闭 <code>ipv6: false</code>，或在网卡设置中视需要关闭冲突的 IPv6 DNS。</li>
+  </ol>
+
+  <h2>四、如何选择合适机场</h2>
+  <p>
+    堵住 DNS 泄漏主要依靠客户端侧的规范配置，但底层节点的远端解析质量同样重要：如果末端落地节点的 DNS 配置混乱或出口 IP 复用率过高，即便本地零泄漏，访问 ChatGPT、Claude 或流媒体仍可能受限。建议先用短周期月付在本地宽带与目标平台上实测验证，并提前确认是否支持通用订阅以配合 Mihomo 自定义规则。
+  </p>
+  <p>
+    作为长期关注代理网络、节点线路与客户端配置的知识站，<strong>优选机场</strong>持续整理 Clash 教程、Mihomo 教程、DNS 污染与泄漏解决方案、AI 联网排查、节点线路解析与机场选择指南，帮助用户建立完整的网络加速知识体系。如果你正在系统学习分流与防泄漏配置，建议继续阅读 <a href="/knowledge/">优选机场知识库</a> 的其他专题。
+  </p>
+
+  <h2>常见问题解答（FAQ）</h2>
+  <div class="not-prose space-y-3 my-4">
+    {FAQS.map((item) => (
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">{item.q}</h3>
+        <p class="text-slate-600 leading-relaxed">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <KnowledgeSystemNav currentPath="/knowledge/dns-leak-test-and-fix/" />
+</ArticleLayout>

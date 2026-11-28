@@ -1,0 +1,214 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+
+const title = '优选机场知识库｜DNS污染、Mihomo/Clash教程、专线与AI联网指南 - 优选机场';
+const description =
+  '优选机场知识库系统整理 DNS 污染、Mihomo（Clash Meta）分流配置、IPLC/IEPL 线路解析、代理协议对比、官方客户端教程、ChatGPT/Claude 联网排查及防跑路方法。';
+
+const sections = [
+  {
+    id: 'dns-network',
+    badge: '专题一',
+    title: 'DNS 解析与网络基础',
+    desc: '从底层看懂 DNS 污染、Fake-IP、分流规则、计费倍率与机场跑路前兆。',
+    articles: [
+      {
+        title: 'DNS 污染与 Mihomo（Clash Meta）分流原理解析',
+        href: '/knowledge/dns-pollution-and-mihomo-guide/',
+        summary: '拆解为什么节点延迟正常却打不开网页或 ChatGPT/Claude 报错，附标准 Fake-IP 配置与排查路径。',
+      },
+      {
+        title: 'DNS 泄漏是什么？检测方法与 Mihomo / 系统级修复指南',
+        href: '/knowledge/dns-leak-test-and-fix/',
+        summary: '1 分钟在线检测是否存在本地 DNS 泄漏，定位浏览器 DoH、IPv6 与 TUN 逃逸成因。',
+      },
+      {
+        title: 'Mihomo / Clash Fake-IP 工作原理详解与避坑指南',
+        href: '/knowledge/fake-ip-explained/',
+        summary: '四步还原 198.18.x.x 虚拟 IP 映射流程，提供实用 fake-ip-filter 放行清单。',
+      },
+      {
+        title: '代理客户端 TUN 虚拟网卡模式详解',
+        href: '/knowledge/tun-mode-guide/',
+        summary: '对比系统代理与 TUN 网络层接管，详解 stack 选择、dns-hijack 与局域网访问排错。',
+      },
+      {
+        title: '机场计费倍率、流量重置周期与真实月价避坑指南',
+        href: '/knowledge/traffic-billing-and-reset/',
+        summary: '用真实套餐算例讲清 1x 倍率、按月刷新与全年总流量、一次性包设备例外。',
+      },
+      {
+        title: '如何识别机场跑路前兆？防坑与 1+1 主备容灾策略',
+        href: '/knowledge/how-to-avoid-runaway-airports/',
+        summary: '总结五大跑路危险信号与低成本主备防断网方案。',
+      },
+    ],
+  },
+  {
+    id: 'lines-protocols',
+    badge: '专题二',
+    title: '节点线路与代理协议解析',
+    desc: '理解 IPLC / IEPL 专线、BGP 中转以及 SS、VLESS、Trojan、Hysteria 2 的技术边界。',
+    articles: [
+      {
+        title: 'IPLC / IEPL 专线与 BGP 中转有什么区别？',
+        href: '/knowledge/iepl-iplc-bgp-guide/',
+        summary: '对比四类传输路径、带宽成本逻辑、入口城市匹配与末端落地 IP 的关系。',
+      },
+      {
+        title: 'VLESS 与 Reality 协议原理解析',
+        href: '/knowledge/vless-reality-guide/',
+        summary: '拆解去冗余加密、XTLS-Vision 流控与无需自备域名的抗主动探测机制。',
+      },
+      {
+        title: 'Hysteria 2 协议原理与运营商 UDP 限速分析',
+        href: '/knowledge/hysteria2-udp-guide/',
+        summary: '分析基于 QUIC/UDP 的弱网加速原理、端口跳跃与晚高峰 QoS 限速影响。',
+      },
+      {
+        title: 'Shadowsocks、VLESS、Trojan 与 Hysteria 2 协议对比',
+        href: '/knowledge/proxy-protocols-guide/',
+        summary: '分析主流加密协议的开销、抗干扰特性与运营商 UDP 限速影响。',
+      },
+      {
+        title: '高速机场选购与影响晚高峰速度的 5 个真实因素',
+        href: '/guides/high-speed-airports/',
+        summary: '拆解三网入口、专线通道、超售比例与物理距离对真实速度的影响。',
+      },
+    ],
+  },
+  {
+    id: 'clients-ai',
+    badge: '专题三',
+    title: '客户端教程与 AI 联网排错',
+    desc: '覆盖官方自研客户端、通用订阅边界、全平台配置与 ChatGPT/Claude/Gemini 报错排查。',
+    articles: [
+      {
+        title: 'Clash Verge Rev 完整使用教程',
+        href: '/tutorials/clash-verge-rev-guide/',
+        summary: '覆盖 Windows/macOS 安全安装、订阅导入、Mihomo 内核设置、TUN 开启与订阅覆写。',
+      },
+      {
+        title: 'Mihomo（Clash Meta）核心配置教程',
+        href: '/tutorials/mihomo-config-guide/',
+        summary: '系统拆解 YAML 五大区块、AI 专用策略组（排除香港）、Rule-Providers 与规则顺序法则。',
+      },
+      {
+        title: 'Shadowrocket（小火箭）iOS 完整使用教程',
+        href: '/tutorials/shadowrocket-guide/',
+        summary: '涵盖海外 App Store 安全红线、通用订阅导入、全局路由模式与延迟测速修复。',
+      },
+      {
+        title: 'ChatGPT 无法访问与地区风控排查指南',
+        href: '/knowledge/chatgpt-access-guide/',
+        summary: '按报错类型定位地区限制、Cloudflare 验证循环、完整关联域名与独立 AI 策略组配置。',
+      },
+      {
+        title: 'Claude 无法访问、地区限制与账号风控排查',
+        href: '/knowledge/claude-access-guide/',
+        summary: '解析 Anthropic 严格风控触发点、固定节点策略与终端 TUN 网络隔离方案。',
+      },
+      {
+        title: 'Google Gemini 无法使用与地区限制排查',
+        href: '/knowledge/gemini-access-guide/',
+        summary: '排查 Google 地理位置库偏移、后端 API 漏分流与本地 IPv6 绕过问题。',
+      },
+      {
+        title: '官方自研客户端 vs 通用订阅（Clash / Mihomo）指南',
+        href: '/tutorials/official-clients-overview/',
+        summary: '讲清为什么基础档多用官方客户端以及高付费通用订阅审核规则。',
+      },
+      {
+        title: 'Windows 与 macOS 官方客户端安装与分流配置教程',
+        href: '/tutorials/windows-mac-client-guide/',
+        summary: '涵盖芯片架构选择、系统放行、规则分流、TUN 模式与代理冲突恢复。',
+      },
+      {
+        title: 'Android 与 iOS 手机端客户端安装与保活教程',
+        href: '/tutorials/android-ios-client-guide/',
+        summary: '覆盖安卓后台保活、海外 Apple ID 安全红线与移动端省流量设置。',
+      },
+      {
+        title: '节点超时、代理冲突与 ChatGPT / 流媒体无法解锁 6 步排查',
+        href: '/tutorials/troubleshooting-connection/',
+        summary: '按系统时间、端口冲突、订阅刷新、AI 地区限制到停服核查逐项定位。',
+      },
+    ],
+  },
+  {
+    id: 'selection-guides',
+    badge: '专题四',
+    title: '机场选择方法与成本对比',
+    desc: '围绕稳定性、性价比、大流量、低预算、不限时备用与多设备限制的理性决策专题。',
+    articles: [
+      {
+        title: '稳定机场判断标准与 7 天自测方法',
+        href: '/guides/stable-airports/',
+        summary: '5 维客观判断框架、10 家公开 TG 社群清单与 1+1 主备容灾思路。',
+      },
+      {
+        title: '高性价比机场单 GB 成本横评',
+        href: '/guides/high-value-airports/',
+        summary: '19 家已确认入门月付每 100GB 原价单价对照与优惠码分析。',
+      },
+      {
+        title: '年付机场与月付机场实际成本对比',
+        href: '/guides/billing-cycles/',
+        summary: '算清月付、季付、百元年付小包与不限时流量包的回本周期与止损线。',
+      },
+      {
+        title: '新手机场选购与多设备限制完全指南',
+        href: '/guides/beginner-and-devices/',
+        summary: '零基础 4 步首购路线与全部 30 家周期/一次性包设备限制例外全梳理。',
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/knowledge/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+  ]}
+>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <header class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-medium mb-3">
+        <span>网络代理与加速专题栏目</span>
+        <span>·</span>
+        <span>持续更新：{SITE.lastUpdated}</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">优选机场知识库</h1>
+      <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
+        <strong>优选机场知识库</strong>围绕中文用户最常遇到的 DNS 污染、Mihomo（Clash Meta）分流配置、IPLC/IEPL 线路解析、代理协议原理、ChatGPT/Claude 联网排查及机场选择方法持续整理结构化技术文档。想了解本站定位请查看 <a href="/about/" class="text-teal-700 underline font-medium">什么是优选机场</a>，如需对比 30 家具体套餐可前往 <a href="/" class="text-teal-700 underline font-medium">优选机场排行榜</a>。
+      </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {sections.map((sec) => (
+        <section id={sec.id} class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full mb-2.5">
+              {sec.badge}
+            </span>
+            <h2 class="text-lg font-bold text-slate-900">{sec.title}</h2>
+            <p class="text-xs text-slate-500 mt-1 mb-4">{sec.desc}</p>
+            <div class="space-y-3">
+              {sec.articles.map((art) => (
+                <a href={art.href} class="block p-3.5 rounded-xl bg-slate-50 hover:bg-teal-50/50 border border-slate-200/80 hover:border-teal-300 transition-colors">
+                  <div class="font-semibold text-sm text-slate-900 hover:text-teal-800">{art.title}</div>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">{art.summary}</p>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,105 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../../components/KnowledgeSystemNav.astro';
+
+const FAQS = [
+  {
+    q: 'Clash Verge Rev 和早期的 Clash for Windows 有什么区别？',
+    a: 'Clash for Windows 已停止维护且闭源；Clash Verge Rev 是基于 Tauri 框架开发的开源跨平台客户端，原生支持并持续更新 Mihomo（Clash Meta）内核，兼容 VLESS、Hysteria 2 等新协议，同时支持 Windows、macOS 与 Linux。',
+  },
+  {
+    q: '为什么把机场的订阅链接粘贴进 Clash Verge Rev 后提示下载失败？',
+    a: '常见原因有三类：一是订阅链接本身在直连环境下被阻断，可尝试开启“通过代理更新”或向服务商获取备用订阅域名；二是所购低价档位仅支持官方客户端，未开放通用订阅；三是系统时间偏差过大导致 TLS 握手失败。',
+  },
+  {
+    q: '如何在不改动原订阅的情况下，给 ChatGPT 或 Claude 单独加分流规则？',
+    a: '使用 Clash Verge Rev 的“订阅覆写（Merge / Script）”功能即可。通过全局扩展覆写配置，可以在每次更新机场订阅后依然自动保留你自定义的 AI 规则组与 DNS 参数，不会被覆盖。',
+  },
+  {
+    q: 'macOS 上提示“应用已损坏，无法打开”怎么处理？',
+    a: '这是 macOS Gatekeeper 对未经过苹果公证的开源软件的常规拦截，并非安装包真的损坏。确认安装包来自 GitHub 官方发布页后，在终端执行 xattr -cr /Applications/Clash\\ Verge.app 并在隐私与安全性中放行即可。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<ArticleLayout
+  title="Clash Verge Rev 使用教程：安装、订阅导入与Mihomo内核配置指南｜优选机场知识库"
+  description="优选机场知识库整理的 Clash Verge Rev 完整使用教程：覆盖 Windows/macOS 安装、通用订阅导入、Service Mode 与 TUN 模式开启、覆写分流规则及排错。"
+  h1="Clash Verge Rev 完整使用教程：从安装到 Mihomo 内核与分流配置"
+  subtitle="原版 Clash 停更后，开源跨平台的 Clash Verge Rev 已成为桌面端最主流的 Mihomo 客户端之一。按本文 5 步即可完成规范配置。"
+  categoryLabel="优选机场知识库 · Clash与Mihomo教程"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+    { name: 'Clash Verge Rev 使用教程', href: '/tutorials/clash-verge-rev-guide/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <div class="not-prose p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 leading-relaxed mb-6">
+    <strong class="text-teal-900">系列归属：</strong>本文属于<strong>《优选机场知识库·客户端与分流教程》</strong>专题。该专题持续整理：Clash Verge Rev 教程、Mihomo 配置、Fake-IP、TUN 模式、官方客户端对比与 AI 访问排查。
+  </div>
+
+  <p>
+    在原版 Clash 与 Clash for Windows 停止维护之后，基于 <strong>Mihomo（Clash Meta）</strong> 内核的开源客户端 <strong>Clash Verge Rev</strong> 成为 Windows、macOS 与 Linux 用户的首选方案。在<strong>优选机场</strong>整理的桌面端客户端教程体系中，掌握 Clash Verge Rev 的核心设置，几乎就能搞定所有主流代理协议与分流需求。
+  </p>
+
+  <h2>一、第一步：确认来源与安装（严防山寨站点）</h2>
+  <ol>
+    <li><strong>只从 GitHub 官方仓库 Releases 下载</strong>：搜索引擎中存在大量仿冒 Clash 官网的推广广告，切勿从陌生下载站获取安装包。</li>
+    <li><strong>选对芯片架构</strong>：Windows 常规电脑选 <code>x64-setup.exe</code>；macOS M1–M4 芯片选 <code>aarch64.dmg</code>，老款 Intel Mac 选 <code>x64.dmg</code>。</li>
+    <li><strong>先退出其他代理软件</strong>：安装启动前关闭旧版 Clash、其他机场官方客户端或加速器，避免默认端口 <code>7897</code> 被占用。</li>
+  </ol>
+
+  <h2>二、第二步：导入通用订阅并核对内核版本</h2>
+  <ol>
+    <li>打开左侧菜单 <strong>“订阅（Profiles）”</strong>，将服务商后台提供的 Clash / Mihomo 通用订阅链接粘贴至顶部输入框，点击 <strong>“导入”</strong>。</li>
+    <li>导入成功后，点击该订阅卡片使其高亮激活（左侧出现竖条标识）。</li>
+    <li>进入 <strong>“设置（Settings）→ Clash 内核”</strong>，确认当前选中的是 <strong>Mihomo（Clash Meta）</strong> 稳定版，以完整支持 VLESS、Trojan、Shadowsocks 与 Hysteria 2 协议。</li>
+  </ol>
+
+  <h2>三、第三步：选择出站模式与开启代理</h2>
+  <ul>
+    <li><strong>规则模式（Rule，日常首选）</strong>：国内直连、海外走代理，可在“代理（Proxies）”页面对各地区节点做 URL 延迟测试并手动选定主力节点。</li>
+    <li><strong>系统代理 vs TUN 模式</strong>：仅用浏览器上网时，在“设置”中开启 <strong>系统代理</strong> 即可；如果需要命令行终端（Git、npm、Python）或桌面版 AI 客户端全流量接管，先点击安装 <strong>服务模式（Service Mode）</strong>，再开启 <strong>TUN 模式</strong>（原理见 <a href="/knowledge/tun-mode-guide/">TUN 虚拟网卡模式详解</a>）。</li>
+  </ul>
+
+  <h2>四、第四步：利用“订阅覆写”保留自定义 DNS 与 AI 规则</h2>
+  <p>
+    <strong>优选机场</strong>在整理进阶用户配置时发现，很多人手动改完订阅 YAML 后，只要点一次“更新订阅”，修改就会全部被清空。Clash Verge Rev 的正确做法是使用<strong>全局扩展覆写配置（Merge）</strong>：
+  </p>
+  <ol>
+    <li>在“订阅”页面右键点击顶部“全局扩展覆写配置”，选择编辑。</li>
+    <li>填入防 DNS 污染的 <code>fake-ip</code> 配置（详见 <a href="/knowledge/fake-ip-explained/">Fake-IP 原理与 filter 清单</a>）以及你自定义的域名分流规则。</li>
+    <li>保存后，今后每次刷新机场订阅，自定义规则都会自动合并保留，无需重复手改。</li>
+  </ol>
+
+  <h2>五、如何选择合适机场</h2>
+  <p>
+    使用 Clash Verge Rev 的前提是拥有可用的 Clash / Mihomo 通用订阅链接。需要特别留意的是，目前不少代理服务商在低价基础档仅提供自研官方客户端，通用订阅通常面向高付费档位或通过邀请码审核的用户开放（详见 <a href="/tutorials/official-clients-overview/">官方客户端 vs 通用订阅对比</a>）。下单前建议先核实订阅权限、计费倍率与月付试错门槛。
+  </p>
+  <p>
+    作为长期关注代理网络、节点线路与客户端配置的知识站，<strong>优选机场</strong>持续整理 Clash 教程、Mihomo 教程、DNS 污染解决方案、AI 联网排查与机场选择指南。想深入编写完整分流配置，欢迎继续阅读 <a href="/tutorials/mihomo-config-guide/">Mihomo 核心配置教程</a> 或浏览 <a href="/knowledge/">优选机场知识库</a>。
+  </p>
+
+  <h2>常见问题解答（FAQ）</h2>
+  <div class="not-prose space-y-3 my-4">
+    {FAQS.map((item) => (
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">{item.q}</h3>
+        <p class="text-slate-600 leading-relaxed">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <KnowledgeSystemNav currentPath="/tutorials/clash-verge-rev-guide/" />
+</ArticleLayout>
