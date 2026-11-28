@@ -1,0 +1,219 @@
+---
+import type { BrandItem } from '../data/brands';
+import AffiliateButton from './AffiliateButton.astro';
+import CouponBadges from './CouponBadges.astro';
+
+interface Props {
+  brands: BrandItem[];
+  boardId?: string;
+  enableSearch?: boolean;
+}
+
+const { brands, boardId = 'brand-board', enableSearch = false } = Astro.props;
+---
+
+<section id={boardId} class="space-y-4" aria-label="机场套餐筛选与对比列表">
+  <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-3">
+    {enableSearch && (
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <label for={`${boardId}-search`} class="sr-only">搜索品牌名称、英文名、优惠码或特点</label>
+        <input
+          id={`${boardId}-search`}
+          type="search"
+          data-brand-search
+          placeholder="输入品牌名、英文名、优惠码或关键词（如：IEPL、学生、TG）快速检索..."
+          class="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:border-teal-600"
+        />
+      </div>
+    )}
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-2" role="group" aria-label="按套餐类型筛选">
+        <button type="button" data-filter="all" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white cursor-pointer transition-colors">
+          全部 ({brands.length})
+        </button>
+        <button type="button" data-filter="monthly" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition-colors">
+          支持月付
+        </button>
+        <button type="button" data-filter="quarterly" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition-colors">
+          支持季付
+        </button>
+        <button type="button" data-filter="annual" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition-colors">
+          有年付小包
+        </button>
+        <button type="button" data-filter="payg" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition-colors">
+          不限时流量包
+        </button>
+        <button type="button" data-filter="high_traffic" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition-colors">
+          大流量套餐
+        </button>
+      </div>
+      <div class="text-xs text-slate-500 shrink-0">
+        当前显示：<strong class="text-slate-900" data-filter-count>{brands.length}</strong> 家
+      </div>
+    </div>
+  </div>
+
+  <!-- Single-DOM responsive board: stacked cards on mobile, 12-col table rows on md+ (ZERO duplicate HTML & ZERO horizontal scroll) -->
+  <div class="md:bg-white md:rounded-xl md:border md:border-slate-200 md:overflow-hidden md:shadow-xs">
+    <div class="hidden md:grid md:grid-cols-12 gap-3 px-4 py-3 bg-slate-900 text-slate-100 text-xs font-semibold">
+      <div class="col-span-1 text-center">排名</div>
+      <div class="col-span-3">品牌名称与定位</div>
+      <div class="col-span-3">参考起步价 / 周期</div>
+      <div class="col-span-3">优惠码与规则</div>
+      <div class="col-span-2 text-right">操作</div>
+    </div>
+
+    <div class="space-y-3 md:space-y-0 md:divide-y md:divide-slate-200/80">
+      {brands.map((brand) => {
+        const searchBlob = [
+          brand.name,
+          brand.englishName,
+          brand.publicPriceDisplay || '',
+          brand.features.join(' '),
+          brand.coupons.map((c) => c.code).join(' '),
+          brand.tgUrl ? 'tg telegram' : '',
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        return (
+          <div
+            class="brand-item bg-white rounded-xl md:rounded-none border border-slate-200 md:border-0 p-4 md:px-4 md:py-3.5 shadow-xs md:shadow-none hover:bg-slate-50/90 transition-colors grid grid-cols-1 md:grid-cols-12 gap-3 items-start md:items-center"
+            data-tags={brand.filterTags.join(',')}
+            data-search={searchBlob}
+          >
+            <!-- Rank + Brand (mobile top row merges rank & name; desktop splits into col-span-1 + col-span-3) -->
+            <div class="hidden md:flex md:col-span-1 justify-center">
+              <span
+                class:list={[
+                  'inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold',
+                  brand.rank <= 5 ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700',
+                ]}
+              >
+                {brand.rank}
+              </span>
+            </div>
+
+            <div class="md:col-span-3 min-w-0">
+              <div class="flex items-start justify-between md:justify-start gap-2.5">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span
+                    class:list={[
+                      'md:hidden inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-bold shrink-0',
+                      brand.rank <= 5 ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700',
+                    ]}
+                  >
+                    {brand.rank}
+                  </span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      {brand.hasReviewPage ? (
+                        <a href={`/airports/${brand.slug}/`} class="font-bold text-base md:text-sm text-slate-900 hover:text-teal-700">
+                          {brand.name}
+                        </a>
+                      ) : (
+                        <span class="font-bold text-base md:text-sm text-slate-900">{brand.name}</span>
+                      )}
+                      <span class="text-xs text-slate-400">{brand.englishName}</span>
+                    </div>
+                  </div>
+                </div>
+                {brand.publicPriceDisplay && (
+                  <span class="md:hidden text-xs font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-1 rounded-md shrink-0">
+                    {brand.publicPriceDisplay}
+                  </span>
+                )}
+              </div>
+              <div class="mt-2 md:mt-1 flex flex-wrap gap-1">
+                {brand.features.slice(0, 3).map((f, idx) => (
+                  <span class:list={['text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600', idx === 2 ? 'md:hidden' : '']}>{f}</span>
+                ))}
+              </div>
+            </div>
+
+            <div class="md:col-span-3 min-w-0">
+              {brand.publicPriceDisplay ? (
+                <div>
+                  <div class="hidden md:block text-sm font-semibold text-teal-800">{brand.publicPriceDisplay}</div>
+                  {brand.publicBillingNote && (
+                    <p class="text-xs md:text-[11px] text-slate-500 md:mt-0.5 md:line-clamp-2 leading-relaxed md:leading-snug">{brand.publicBillingNote}</p>
+                  )}
+                </div>
+              ) : (
+                <div class="text-xs text-slate-500">以官网结算页为准</div>
+              )}
+            </div>
+
+            <div class="md:col-span-3 min-w-0 pt-2 md:pt-0 border-t border-slate-100 md:border-0 flex items-center justify-between md:block gap-2 flex-wrap">
+              <CouponBadges coupons={brand.coupons} compact />
+              {brand.tgUrl && (
+                <div class="md:mt-1">
+                  <a href={brand.tgUrl} target="_blank" rel="noopener noreferrer nofollow" class="text-xs md:text-[11px] text-sky-700 hover:underline">
+                    Telegram 群组 ↗
+                  </a>
+                </div>
+              )}
+            </div>
+
+            <div class="md:col-span-2 flex flex-row md:flex-col items-center md:items-end justify-between gap-2 pt-1 md:pt-0">
+              {brand.hasReviewPage ? (
+                <a href={`/airports/${brand.slug}/`} class="md:order-2 text-xs text-teal-700 hover:underline font-medium">
+                  查看套餐详情 →
+                </a>
+              ) : (
+                <span class="md:hidden text-xs text-slate-400">排名 #{brand.rank}</span>
+              )}
+              <div class="md:order-1">
+                <AffiliateButton slug={brand.slug} brandName={brand.name} size="sm" />
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ boardId }}>
+  (function () {
+    const root = document.getElementById(boardId);
+    if (!root) return;
+    const buttons = root.querySelectorAll('.filter-btn');
+    const items = root.querySelectorAll('.brand-item');
+    const countEl = root.querySelector('[data-filter-count]');
+    const searchInput = root.querySelector('[data-brand-search]');
+    let activeFilter = 'all';
+
+    function applyFilter() {
+      const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      let visibleCount = 0;
+      items.forEach((el) => {
+        const tags = (el.getAttribute('data-tags') || '').split(',');
+        const blob = el.getAttribute('data-search') || '';
+        const matchTag = activeFilter === 'all' || tags.includes(activeFilter);
+        const matchQuery = !q || blob.includes(q);
+        const show = matchTag && matchQuery;
+        el.classList.toggle('hidden', !show);
+        if (show) visibleCount++;
+      });
+      if (countEl) countEl.textContent = String(visibleCount);
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-filter') || 'all';
+        buttons.forEach((b) => {
+          b.classList.remove('bg-slate-900', 'text-white', 'active');
+          b.classList.add('bg-slate-100', 'text-slate-700');
+        });
+        btn.classList.remove('bg-slate-100', 'text-slate-700');
+        btn.classList.add('bg-slate-900', 'text-white', 'active');
+        applyFilter();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilter);
+    }
+  })();
+</script>

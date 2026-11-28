@@ -1,0 +1,95 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import AffiliateButton from '../../components/AffiliateButton.astro';
+import CouponBadges from '../../components/CouponBadges.astro';
+import { USE_CASE_SCENARIOS } from '../../data/scenarios';
+import { getBrandBySlug } from '../../data/brands';
+---
+
+<ArticleLayout
+  title="按使用场景选机场：学生党、追剧、远程办公与游戏加速指南 - 优选机场"
+  description="针对学生党预算有限、日常追剧、远程办公开发及游戏加速重度用户四大典型场景，给出流量估算标准、客户端要求与对应机场方案。"
+  h1="四大常见使用场景选型指南：学生党、追剧、远程办公与重度用户"
+  subtitle="没有放之四海而皆准的“唯一最佳机场”。先对号入座明确月流量消耗、预算上限与客户端需求，选型效率能提升一倍。"
+  categoryLabel="场景推荐"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '使用场景选型指南', href: '/guides/use-cases/' },
+  ]}
+>
+  <p>
+    不同用户对机场的硬性要求完全不同：学生党更关心百元内能不能撑过一学年，追剧用户最在意 150GB–300GB 月流量与流媒体解锁，远程办公和开发者把晚高峰低丢包与多端兼容放在第一位，重度用户则看重 500GB–1.5TB 大流量单价与 1x 倍率。本文基于公开资料，按四大典型场景整理对应判断标准与代表品牌；如需查看完整 30 家横向对比，可参考首页的 <a href="/">机场推荐</a> 总览。
+  </p>
+
+  <h2>先做一次 30 秒流量与需求自检</h2>
+  <div class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-3 my-5 text-xs">
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 mb-1">轻度查资料 / 学生党</div>
+      <p class="text-slate-600">预估月耗：<strong>15GB–60GB</strong> · 预算：¥84–¥100/年 或 ¥15–¥20/月 · 重点：看清年付是按月刷新还是全年总额。</p>
+    </div>
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 mb-1">日常主力 / 4K 追剧</div>
+      <p class="text-slate-600">预估月耗：<strong>120GB–360GB</strong> · 预算：¥20–¥50/月 · 重点：确认 1x 倍率，先月付验证 Netflix/YouTube 解锁。</p>
+    </div>
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 mb-1">远程办公 / 开发者</div>
+      <p class="text-slate-600">预估月耗：<strong>150GB–400GB</strong> · 预算：¥25–¥60/月 + 备用 · 重点：专线低抖动、电脑/手机多端适配及 1+1 容灾。</p>
+    </div>
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 mb-1">游戏加速 / 重度大流量</div>
+      <p class="text-slate-600">预估月耗：<strong>300GB–1.5TB</strong> · 预算：¥45–¥180/月 · 重点：低延迟亚太专线、每 100GB 单价与全节点 1x 倍率。</p>
+    </div>
+  </div>
+
+  {USE_CASE_SCENARIOS.map((sc, index) => (
+    <section id={sc.id} class="mt-8">
+      <h2>{index + 1}. {sc.title}</h2>
+      <p>{sc.subtitle}。{sc.selectionTip}</p>
+
+      <div class="not-prose space-y-3.5 my-4">
+        {sc.picks.map((pick) => {
+          const b = getBrandBySlug(pick.brandSlug);
+          if (!b) return null;
+          return (
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/90">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-white">#{b.rank}</span>
+                  {b.hasReviewPage ? (
+                    <a href={`/airports/${b.slug}/`} class="font-bold text-base text-slate-900 hover:text-teal-700">
+                      {b.name}（{b.englishName}）
+                    </a>
+                  ) : (
+                    <span class="font-bold text-base text-slate-900">{b.name}（{b.englishName}）</span>
+                  )}
+                </div>
+                <span class="text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded">
+                  {pick.planHighlight}
+                </span>
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed mb-3">{pick.reason}</p>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                <CouponBadges coupons={b.coupons} compact />
+                <div class="flex items-center gap-3">
+                  {b.hasReviewPage && (
+                    <a href={`/airports/${b.slug}/`} class="text-xs font-semibold text-teal-700 hover:underline">
+                      查看详情 →
+                    </a>
+                  )}
+                  <AffiliateButton slug={b.slug} brandName={b.name} size="sm" />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  ))}
+
+  <h2>场景选型后的三项收尾核对</h2>
+  <ol>
+    <li><strong>区分商家宣传与本地实测</strong>：流媒体解锁、ChatGPT 访问与游戏联机延迟受地区运营商和目标平台风控影响很大，建议先选单月档实测。</li>
+    <li><strong>核对大流量或备用需求</strong>：重度大流量用户可进一步查看 <a href="/guides/high-traffic-airports/">500GB–2TB 大流量套餐单价横评</a>；需要应急备用可看 <a href="/guides/pay-as-you-go/">不限时流量包整理</a>。</li>
+    <li><strong>确认客户端路径</strong>：新手建议直接参考 <a href="/tutorials/official-clients-overview/">官方客户端使用指南</a>，避免买完不会配置。</li>
+  </ol>
+</ArticleLayout>

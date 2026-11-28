@@ -1,0 +1,93 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import AffiliateButton from '../../components/AffiliateButton.astro';
+import CouponBadges from '../../components/CouponBadges.astro';
+import { getPayAsYouGoBrands } from '../../data/brands';
+
+const paygBrands = getPayAsYouGoBrands();
+---
+
+<ArticleLayout
+  title="不限时机场与按量付费流量包整理：单 GB 成本、设备限制与备用攻略 - 优选机场"
+  description="汇总支持一次性不限时流量包的实用机场名单，逐一对比流量额度、每 GB 单价、设备限制例外与主备容灾搭配，适合低频使用与出差备用。"
+  h1="不限时按量付费机场整理：长期备用与低频用户的省心方案"
+  subtitle="不想被月付到期日绑定、每月只用几 GB 流量，或者想给主力机场配一条应急备用线？把不限时流量包的单价与设备例外一次看清。"
+  categoryLabel="不限时专题"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '不限时流量包整理', href: '/guides/pay-as-you-go/' },
+  ]}
+>
+  <p>
+    对于只偶尔查海外文献、登录 GitHub/学术站点、出国前准备或给主力机场加一层防断网保险的用户来说，按月订阅往往很亏——花了 ¥20/月，月底一看才用了 8GB，剩下 100 多 GB 自动清零。<strong>不限时流量包（按量付费）</strong>则是一次性买断固定总流量（如 100GB、150GB、300GB、1000GB），只要服务商正常运营，流量就不按月清零，用完为止。如果你想同时对比月付、季付与年付全量梯队，可以随时切换至首页的 <a href="/">机场套餐对比</a> 使用筛选器。
+  </p>
+
+  <h2>一、不限时流量包 vs 常规月付：你的月耗临界点在哪里？</h2>
+  <p>
+    我们可以用本站真实公开价格算一笔非常直观的账：
+  </p>
+  <ul>
+    <li><strong>典型百元不限时小包</strong>：如微风网络、萤火虫、全球云、二猫云、一翻云均为 <strong>¥100 / 100GB</strong>（神行加速 <strong>¥99 / 100GB</strong>），折合每 GB 约 <strong>¥0.99–¥1.00</strong>，按 100GB 整包购买且剩余流量结转不过期。</li>
+    <li><strong>典型入门月付</strong>：如 ¥20/月 120GB（全年 12 个月总支出 <strong>¥240</strong>，按月清零不结转），或 ¥25/月 150GB–200GB（全年总支出 <strong>¥300</strong>）。</li>
+    <li><strong>精确临界结论</strong>：按单价理论折算，对比 ¥20/月 的盈亏平衡点为 20GB/月（240GB/年）；但因百元包按 100GB 整包购买，<strong>年用量在 200GB 以内（月均约 16.7GB 以下）</strong>买 1–2 包（¥100–¥200）一定比连买 12 个月 ¥20 月付（¥240）更省钱；一旦年用量超过 200GB 需要买第 3 包（¥300），总价已高于 ¥20/月 全年费用（仅在对比 ¥25/月 = ¥300/年 时才与 3 包持平）。若每月稳定刷视频消耗 80GB–150GB，选常规月付单 GB 仅约 ¥0.13–¥0.20，明显比不限时包划算。</li>
+  </ul>
+
+  <h2>二、选购不限时流量包最容易踩的 3 个坑</h2>
+  <ol>
+    <li><strong>盲目囤积千元级大包，忽视运营周期风险</strong>：不限时流量包的“永不过期”前提是机场持续稳定运营。一次性花 ¥600–¥1000 囤 800GB–1000GB，如果服务商一年内停服就会面临较大损失。除非有极强确认度，否则优先选 <strong>¥99–¥220 的 100GB–160GB 轻量档</strong>。</li>
+    <li><strong>忽略一次性包的“设备数限制例外”</strong>：周期套餐普遍不限设备，但在本站已核实的原始资料中，<strong>浪网</strong>（小流量包限 1 台、标准包 2 台）与<strong>隐形人</strong>（一次性小/标准/精英包分别限 1 / 2 / 3 台）明确存在设备限制。多设备家庭用户选购前务必核对，详细说明见 <a href="/guides/beginner-and-devices/">多设备限制专题</a>。</li>
+    <li><strong>把不限时包拿来当 4K 追剧主力</strong>：1 小时 4K 视频消耗 6–12GB，100GB 流量包不到两周就会耗尽，折合成本远高于月付主力档。不限时包最适合的角色是<strong>“轻度日常”或“1+1 主备容灾中的备用线”</strong>。</li>
+  </ol>
+
+  <h2>三、已确认提供不限时流量包的品牌与规格明细</h2>
+  <p>
+    以下整理自本站资料库中明确列出一次性不限时流量包规格的 {paygBrands.length} 家品牌（严格按原始排名展示，保留原始价格与设备说明）：
+  </p>
+
+  <div class="not-prose space-y-4 my-6">
+    {paygBrands.map((brand) => {
+      const paygPlans = brand.plans.filter((p) => p.cycleText.includes('不限时') || p.cycleText.includes('一次性'));
+      return (
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/90">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-white">#{brand.rank}</span>
+              <a href={`/airports/${brand.slug}/`} class="font-bold text-base text-slate-900 hover:text-teal-700">
+                {brand.name}（{brand.englishName}）
+              </a>
+            </div>
+            <AffiliateButton slug={brand.slug} brandName={brand.name} size="sm" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+            {paygPlans.map((p) => (
+              <div class="bg-white rounded-lg border border-slate-200/80 p-2.5 text-xs">
+                <div class="font-semibold text-slate-900">{p.name}</div>
+                <div class="mt-1 flex items-center justify-between text-teal-800 font-bold">
+                  <span>{p.priceText}</span>
+                  <span>{p.trafficText}</span>
+                </div>
+                <div class="mt-1 text-slate-500">{p.note}</div>
+              </div>
+            ))}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-slate-200/70">
+            <CouponBadges coupons={brand.coupons} compact />
+            <span class="text-slate-500">设备规则：{brand.deviceLimitNote}</span>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+
+  <h2>四、三套可直接套用的不限时搭配方案</h2>
+  <ul>
+    <li><strong>低门槛备用方案（¥99–¥100 档）</strong>：微风·不限时（¥100/100GB）、萤火虫不限时（¥100/100GB）、全球云轻量包（¥100/100GB）、神行小包（¥99/100GB）、二猫云（¥100/100GB）、一翻云（¥100/100GB），单 GB 约 ¥1，适合搭配任意月付主力做应急切换。</li>
+    <li><strong>中等容量跨年备用（¥200–¥300 档）</strong>：微风信风（¥200/270GB，约 ¥0.74/GB）、一翻云舒享不限时（¥200/250GB，¥0.80/GB）、神行大包（¥298/333GB，约 ¥0.89/GB）、闪跃不限时高（¥288/300GB，¥0.96/GB）。</li>
+    <li><strong>大容量按量买断（¥370–¥400 档）</strong>：极连云不限时套餐（¥399/1000GB，约 ¥0.40/GB）与微风长风（¥370/570GB，约 ¥0.65/GB）单 GB 成本最低，但下单前更建议先通过短周期档位验证本地稳定性。</li>
+  </ul>
+  <p>
+    想进一步对比年付小包与不限时流量包的长期资金风险？请继续阅读 <a href="/guides/billing-cycles/">年付机场与月付机场实际成本对比</a> 与 <a href="/guides/stable-airports/">稳定机场与主备容灾选购指南</a>。
+  </p>
+</ArticleLayout>

@@ -1,0 +1,36 @@
+---
+import ArticleLayout from '../layouts/ArticleLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<ArticleLayout
+  title="隐私政策 - 优选机场"
+  description="优选机场（youxuanjichang.blog）隐私政策：说明本站静态架构下的数据收集边界、第三方链接与邮箱联络保护原则。"
+  h1="隐私政策"
+  subtitle={`生效与最近更新日期：${SITE.lastUpdated}`}
+  categoryLabel="合规声明"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '隐私政策', href: '/privacy/' },
+  ]}
+>
+  <h2>一、无账号注册与最小化数据原则</h2>
+  <p>
+    优选机场（youxuanjichang.blog）为纯静态内容博客，不提供用户注册、登录、评论区账号绑定或站内支付功能，因此本站不会主动收集你的姓名、手机号、身份证号或支付信息。
+  </p>
+
+  <h2>二、基础访问日志与托管基础设施</h2>
+  <p>
+    本站静态页面托管于 Cloudflare Pages。在你访问本站时，基础设施服务商可能会出于网络安全防护、DDoS 缓解及基础流量统计目的，自动处理标准 HTTP 请求信息（如 IP 地址、浏览器 User-Agent、访问路径与时间戳），相关数据处理遵循对应托管平台的隐私条款。
+  </p>
+
+  <h2>三、外部链接与商业推广跳转</h2>
+  <p>
+    本站页面包含指向第三方服务商官网、Telegram 公开群组或商业推广跳转（<code>/go/*</code>）的外部链接。一旦你离开本站访问第三方网站，你的浏览行为与隐私保护将适用对应第三方网站的隐私政策，本站无法控制第三方站点的数据处理行为。
+  </p>
+
+  <h2>四、电子邮件沟通</h2>
+  <p>
+    当你主动向 <code>{SITE.email}</code> 发送纠错或咨询邮件时，你的发件邮箱与邮件正文仅用于回复沟通及核实站内信息，不会被出售或共享给无关第三方。
+  </p>
+</ArticleLayout>

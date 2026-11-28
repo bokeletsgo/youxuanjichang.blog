@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0F172A"/>
+  <circle cx="1040" cy="120" r="240" fill="#0D9488" fill-opacity="0.14"/>
+  <circle cx="180" cy="540" r="220" fill="#0284C7" fill-opacity="0.14"/>
+  <rect x="72" y="72" width="1056" height="486" rx="24" fill="#1E293B" fill-opacity="0.65" stroke="#334155" stroke-width="2"/>
+  <rect x="116" y="124" width="144" height="38" rx="19" fill="#0D9488" fill-opacity="0.2" stroke="#14B8A6"/>
+  <text x="188" y="149" text-anchor="middle" fill="#5EEAD4" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="600">优选机场博客</text>
+  <text x="116" y="255" fill="#F8FAFC" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="56" font-weight="700">优选机场推荐与排行榜</text>
+  <text x="116" y="325" fill="#CBD5E1" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="30">稳定 · 高速 · 高性价比实用机场横评与避坑指南</text>
+  <text x="116" y="470" fill="#94A3B8" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="24">https://youxuanjichang.blog/</text>
+</svg>

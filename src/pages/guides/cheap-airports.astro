@@ -1,0 +1,109 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import AffiliateButton from '../../components/AffiliateButton.astro';
+import CouponBadges from '../../components/CouponBadges.astro';
+import { getBrandBySlug } from '../../data/brands';
+
+const cheapPicks = [
+  { slug: 'flyv', tag: '年付轻量折算低', focus: '年付标准轻量版 ¥99/年（折算约 ¥8.25/月，65GB 全年总流量）；常规月付 ¥25/月 150GB。优惠码 fly20（8折）。' },
+  { slug: 'flycat', tag: '学生年付按月刷新', focus: '飞猫·学生版 ¥84/年（折合 ¥7/月），标注每月自动刷新 50GB；常规星耀版 ¥25/月 150GB。' },
+  { slug: 'breezenet', tag: '百元年付 / 不限时双选', focus: '清风年付 ¥99/年（每月自动重置 60GB）；微风·不限时 ¥100 一次性 100GB 永不过期。' },
+  { slug: 'twilight-network', tag: '20元均衡月付', focus: '暮光·基础版 ¥20/月 120GB（季付 ¥57/季），另有 ¥109/年（70GB/年）年付轻量版。' },
+  { slug: 'dalaoyun', tag: '19.99元月付 + 7折码', focus: '财云·福利版 ¥19.99/月 100GB/月，年付活动包 ¥96/年 60GB/月；历史记录含零速/解锁失败，建议先月付验证。' },
+  { slug: 'shenxing', tag: '19.88元月付 + 99元不限时', focus: '神行·性价包 ¥19.88/月 100GB/月；另有 ¥96/年（60GB/月，不参与7折）与 ¥99/100GB 不限时小包。' },
+  { slug: 'guangnian', tag: '18元裸价月付', focus: '入门版 ¥18/月 110GB/月（无优惠码，价格直接透明），全系按月周期订阅。' },
+  { slug: 'sujie', tag: '15元单月低门槛试用', focus: '单月试用 ¥15/月 50GB/月（暂不参加优惠），适合极低成本先测本地运营商线路。' },
+];
+---
+
+<ArticleLayout
+  title="便宜实用梯子选购指南：低预算如何选到靠谱入门方案 - 优选机场"
+  description="专注预算有限与轻度上网用户，拆解低价梯子的常见定价套路，用真实算例对比15元至20元月付及百元内年付轻量方案，帮你快速找到便宜实用的梯子。"
+  h1="便宜实用梯子选购指南：低预算怎么选才不踩坑"
+  subtitle="同样标榜“便宜”，有的只是年付折算噱头，有的则暗藏流量重置或超售陷阱。本文把低预算方案的真实账本算清楚。"
+  categoryLabel="低预算专题"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '便宜实用梯子指南', href: '/guides/cheap-airports/' },
+  ]}
+>
+  <p>
+    不少用户在搜索便宜机场或低预算<strong>梯子推荐</strong>时，需求其实很朴素：日常只是查海外学术文献、用 ChatGPT/Gemini、刷 X/Instagram 或偶尔看几集 YouTube，不想每月花四五十元，只要<strong>便宜、连得上、不轻易跑路</strong>就够了。如果你想同时浏览全站 30 家的完整档位，可以先查看首页的 <a href="/">高性价比机场推荐</a> 快速按周期筛选。
+  </p>
+
+  <h2>一、挑选便宜梯子前，必须先算清的四笔账</h2>
+  <p>
+    低价区是最容易出现信息差的地方，下单前务必核对以下四个口径：
+  </p>
+  <ol>
+    <li><strong>“折算月价”不等于“可以按月付”</strong>：比如标价 ¥7–¥8.25/月 的方案，实际结算时往往需要一次性支付 ¥84–¥99 全年费用。如果本月手头只想花 15–20 元试水，应直接看单月起步价。</li>
+    <li><strong>“每月重置流量”与“全年总额度”差别巨大</strong>：同为 ¥99/年 左右，微风网络清风档（¥99/年，60GB/月，全年可用 720GB）与飞V 年付轻量版（¥99/年，65GB/年，全年共 65GB）相差超过 10 倍。如果你每月用量在 10GB–40GB，按月刷新的年付小包实用性高得多；如果你一年只用二三十 GB，全年总额档也完全够用。</li>
+    <li><strong>看清“单月低价”背后的单位流量成本</strong>：速界单月试用 ¥15/50GB（折合 ¥30/100GB）胜在试错绝对金额最低；而光年梯 ¥18/110GB（¥16.36/100GB）、一翻云 ¥20/150GB（¥13.33/100GB）在持续使用时的单位流量成本更低。完整单价横评可参考 <a href="/guides/high-value-airports/">高性价比机场单 GB 成本横评</a>。</li>
+    <li><strong>远离“几元一年无限流量”的跑路重灾区</strong>：跨境专线与中转机房均有刚性带宽成本。对照本站整理的 <a href="/warnings/runaway-list/">2025–2026 机场跑路与高风险预警名单</a>，大量短命机场正是靠超低价噱头收割一波后迅速失联。</li>
+  </ol>
+
+  <h2>二、低预算用户的三类真实选择路径（附实算示例）</h2>
+  <div class="not-prose grid grid-cols-1 sm:grid-cols-3 gap-3 my-5 text-xs">
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 text-sm mb-1.5">路径 A：极低频（月耗 &lt; 10GB）</div>
+      <p class="text-slate-600 leading-relaxed">
+        <strong>预算：¥84–¥100 管一年</strong>。选百元内不限时 100GB 流量包（如微风/萤火虫/全球云/神行/二猫/一翻，均 ¥99–¥100）或百元内年付小包。按月耗 8GB 计算，100GB 不限时包可用整整 12 个月，且不被到期日催着续费。
+      </p>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 text-sm mb-1.5">路径 B：学生日常（月耗 30–60GB）</div>
+      <p class="text-slate-600 leading-relaxed">
+        <strong>预算：约 ¥7–¥9/月（年付）或 ¥15–¥20/月（月付）</strong>。若能接受百元内年付风险，飞猫学生版（¥84/年 50GB/月）、微风清风（¥99/年 60GB/月）、萤火虫/大佬云/闪跃/神行/宇宙云/二猫云（均 ¥96/年 60GB/月）都很典型。
+      </p>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 text-sm mb-1.5">路径 C：稳妥月付（月耗 80–150GB）</div>
+      <p class="text-slate-600 leading-relaxed">
+        <strong>预算：¥18–¥25/月</strong>。不想承担年付风险，直接选 ¥18–¥20 档月付（100GB–150GB/月），配合 7–9 折优惠码后实际首月支出可进一步压低，体验不好下月直接换。
+      </p>
+    </div>
+  </div>
+
+  <h2>三、适合预算敏感用户的代表方案明细</h2>
+  <p>
+    以下均严格依据各品牌公开套餐资料整理，不虚构任何实测速度；优惠码适用范围与最终结算额请以服务商官网为准：
+  </p>
+
+  <div class="not-prose space-y-4 my-6">
+    {cheapPicks.map((item) => {
+      const b = getBrandBySlug(item.slug);
+      if (!b) return null;
+      return (
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/90">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-white">#{b.rank}</span>
+              <a href={`/airports/${b.slug}/`} class="font-bold text-base text-slate-900 hover:text-teal-700">
+                {b.name}（{b.englishName}）
+              </a>
+              <span class="text-xs px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">{item.tag}</span>
+            </div>
+            {b.publicPriceDisplay && (
+              <span class="text-xs font-bold text-teal-800">{b.publicPriceDisplay}</span>
+            )}
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">{item.focus}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+            <CouponBadges coupons={b.coupons} compact />
+            <div class="flex items-center gap-3">
+              <a href={`/airports/${b.slug}/`} class="text-xs font-semibold text-teal-700 hover:underline">套餐详情 →</a>
+              <AffiliateButton slug={b.slug} brandName={b.name} size="sm" />
+            </div>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+
+  <h2>四、低预算购买时的常见误区与稳妥顺序</h2>
+  <ol>
+    <li><strong>不要为了省十几块钱去买三年付</strong>：哪怕单月折算便宜 30%，一旦服务商半年后线路劣化或关停，剩余费用全部打水漂。详细风险与盈亏平衡计算请看 <a href="/guides/billing-cycles/">年付与月付实际成本对比</a>。</li>
+    <li><strong>提前确认客户端形态</strong>：低价套餐普遍优先走官方自研客户端，如果你需要使用 Clash 或软路由，请先阅读 <a href="/tutorials/official-clients-overview/">官方客户端与通用订阅审核说明</a>。</li>
+    <li><strong>第一步先月付试跑 1 个月</strong>：用 ¥15–¥20 档在晚高峰测试自己所在城市的电信/联通/移动宽带表现，满意后再决定是否续季付或配一条 <a href="/guides/pay-as-you-go/">不限时备用流量包</a>。</li>
+  </ol>
+</ArticleLayout>

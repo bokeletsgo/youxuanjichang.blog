@@ -1,0 +1,83 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import AffiliateButton from '../../components/AffiliateButton.astro';
+import { BRANDS } from '../../data/brands';
+
+const tgBrands = BRANDS.filter((b) => Boolean(b.tgUrl));
+---
+
+<ArticleLayout
+  title="稳定机场怎么判断？晚高峰稳定性、架构与容灾选购指南 - 优选机场"
+  description="建立可落地的稳定机场判断框架：从晚高峰抗压架构、公开社群透明度、短周期试错验证到 1+1 主备容灾方案，帮你避开频繁断连与跑路陷阱。"
+  h1="稳定机场选购指南：如何判断一家机场是否真正稳妥？"
+  subtitle="几乎每家机场都会在介绍里写“稳定不掉线”。本文不重复泛泛榜单，而是给出可验证的稳定性判断标准与容灾选型方法。"
+  categoryLabel="稳定性专题"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '稳定机场选购指南', href: '/guides/stable-airports/' },
+  ]}
+>
+  <p>
+    对于远程办公、跨国会议、日常写代码或长期查海外资料的用户来说，“峰值跑多快”其实远不如<strong>“需要用的时候随时能连上、晚高峰不丢包”</strong>重要。很多人在搜索引擎查稳定机场时，容易被商家单方面的“99.9% 在线率”吸引，结果买完才发现晚上八点以后频频断流。如果你想先浏览全部 30 家的基础排序，可以结合首页的 <a href="/">稳定机场推荐</a> 总览一起对照。
+  </p>
+
+  <h2>一、判断机场稳定性的五个可核验维度</h2>
+  <p>
+    由于本站不虚构个人测速数据，我们在整理 30 家公开资料时，更倾向于引导用户通过以下五个客观维度来筛选与验证稳定性：
+  </p>
+  <ol>
+    <li><strong>传输架构是否避开公网拥堵出口</strong>：在晚高峰（20:00–23:00），国内公共国际出口丢包率普遍升高。采用 <strong>BGP 多线入口 + IEPL / IPLC 专线</strong> 的架构，在物理路径上更利于维持低抖动；详细技术差异可对照 <a href="/knowledge/iepl-iplc-bgp-guide/">IPLC / IEPL 专线与 BGP 中转解析</a>。</li>
+    <li><strong>是否有可观察的公开社群与公告渠道</strong>：稳定的服务商在机房割接、入口维护时通常会提前发公告。具备公开 Telegram 交流群的品牌，至少能让用户在下单或续费前观察近期故障频率和响应态度。</li>
+    <li><strong>是否允许低成本月付试错</strong>：敢于把门槛控制在 ¥15–¥25 单月、而不强迫用户一上来就买年付或三年付的机场，把验证权交给了用户本地宽带。</li>
+    <li><strong>套餐定价是否符合带宽成本逻辑</strong>：专线带宽采购成本较高。如果某家机场打着“全 IEPL 专线”旗号却卖“十元一年不限流量”，从成本结构看往往面临更高的超售或短期停服风险。</li>
+    <li><strong>是否处于跑路预警或异常促销状态</strong>：下单与续费前，先核对本站维护的 <a href="/warnings/runaway-list/">2025–2026 机场跑路与高风险预警名单</a>，避开已有失联前兆的服务。</li>
+  </ol>
+
+  <h2>二、本站 30 家中设有公开 Telegram 群组的品牌清单</h2>
+  <p>
+    是否有公开群组并不直接等同于绝对稳定（例如大佬云虽有公开群组，但原始资料也如实备注其历史存在零速与解锁失败情况，仍需月付先测），但公开群组确实能降低信息不对称。以下为本站 30 家资料库中明确提供公开 Telegram 群组的 {tgBrands.length} 家品牌：
+  </p>
+
+  <div class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-3 my-5">
+    {tgBrands.map((b) => (
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-bold text-slate-900 text-sm">
+            #{b.rank} {b.hasReviewPage ? <a href={`/airports/${b.slug}/`} class="hover:text-teal-700">{b.name}</a> : b.name}
+            <span class="text-xs font-normal text-slate-400 ml-1">{b.englishName}</span>
+          </div>
+          {b.publicPriceDisplay && <span class="text-teal-800 font-semibold shrink-0">{b.publicPriceDisplay}</span>}
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70">
+          <a href={b.tgUrl!} target="_blank" rel="noopener noreferrer nofollow" class="text-sky-700 hover:underline font-medium">
+            打开 Telegram 群组 ↗
+          </a>
+          <AffiliateButton slug={b.slug} brandName={b.name} size="sm" variant="outline" label="直达" />
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <h2>三、拿到新机场后，如何在 7 天内自测本地稳定性？</h2>
+  <p>
+    不同省份的电信、联通、移动宽带到同一机房的路由完全不同，别人的测速图替代不了你的本地环境。建议按以下 4 步完成 7 天验证：
+  </p>
+  <ol>
+    <li><strong>选定固定观察时段</strong>：每天晚上 20:30–22:30（国内宽带最高峰）连续观察 5–7 天，而不是只在上午或凌晨测速。</li>
+    <li><strong>关注丢包与连续连接而非单次峰值</strong>：打开持续视频会议、SSH 终端或 1080p/4K 长视频，观察 30 分钟内是否出现反复断连、转圈缓冲或节点突然超时。</li>
+    <li><strong>测试跨地区备份节点</strong>：主力香港节点波动时，观察日本、新加坡、台湾等相邻地区节点是否能顺畅接管，避免“单节点可用、其余全红”。</li>
+    <li><strong>记录客户端与规则兼容性</strong>：确认官方客户端在电脑和手机切网（Wi-Fi 与 4G/5G 切换）后是否能自动重连。若遇到异常可对照 <a href="/tutorials/troubleshooting-connection/">连接与解锁排查指南</a> 排除本地问题。</li>
+  </ol>
+
+  <h2>四、比寻找“永不宕机机场”更靠谱的做法：1 + 1 主备容灾</h2>
+  <p>
+    在代理行业，任何单家服务商都可能遇到上游线路拔线、机房清退或临时维护。真正高可用用户的标准配置不是把几百元压在一家机场的三年付上，而是<strong>“1 家月付主力 + 1 家 ¥100 级别不限时流量包”</strong>：
+  </p>
+  <ul>
+    <li><strong>主力线（约 ¥20–¥30/月）</strong>：承担日常 95% 的流量消耗，按月续费随时保持主动权。</li>
+    <li><strong>备用线（一次性 ¥99–¥100 / 100GB）</strong>：来自另一家不同团队的服务商（可在 <a href="/guides/pay-as-you-go/">不限时流量包汇总专题</a> 中挑选），平时几乎不耗流量，只在主力维护或突发故障时一键切换，花一次钱能撑一年以上。</li>
+  </ul>
+  <p>
+    如果你同时关心晚高峰速度上限，建议继续阅读 <a href="/guides/high-speed-airports/">高速机场选购与影响速度的关键因素分析</a>；想进一步了解跑路预警信号，请查看 <a href="/knowledge/how-to-avoid-runaway-airports/">机场跑路前兆与防断网策略</a>。
+  </p>
+</ArticleLayout>

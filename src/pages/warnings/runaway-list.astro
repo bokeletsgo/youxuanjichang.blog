@@ -1,0 +1,90 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { RUNAWAY_GROUPS } from '../../data/runaway';
+
+const totalCount = RUNAWAY_GROUPS.reduce((sum, g) => sum + g.items.length, 0);
+const confirmedCount = RUNAWAY_GROUPS.reduce(
+  (sum, g) => sum + g.items.filter((i) => i.status === 'confirmed').length,
+  0
+);
+const warningCount = totalCount - confirmedCount;
+---
+
+<ArticleLayout
+  title="2025-2026 机场跑路名单与高风险预警追踪（持续更新） - 优选机场"
+  description="汇总2025年、2026年及10月最新标记的已确认跑路机场与高跑路预警名单，帮助用户续费前及时避坑并了解应急替代方案。"
+  h1="2025–2026 机场跑路名单与高风险预警追踪"
+  subtitle="机场行业流动性高，续费或新购前核查历史跑路记录与近期高风险预警，是避免资金损失最直接的方法。"
+  categoryLabel="跑路预警"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '机场跑路名单', href: '/warnings/runaway-list/' },
+  ]}
+>
+  <div class="not-prose grid grid-cols-3 gap-3 my-4">
+    <div class="p-3.5 rounded-xl bg-slate-900 text-white text-center">
+      <div class="text-2xl font-bold">{totalCount}</div>
+      <div class="text-xs text-slate-300 mt-0.5">收录总计</div>
+    </div>
+    <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-center">
+      <div class="text-2xl font-bold text-rose-700">{confirmedCount}</div>
+      <div class="text-xs text-rose-700 mt-0.5">已确认跑路</div>
+    </div>
+    <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-center">
+      <div class="text-2xl font-bold text-amber-700">{warningCount}</div>
+      <div class="text-xs text-amber-800 mt-0.5">跑路预警</div>
+    </div>
+  </div>
+
+  <p>
+    以下名单依据公开社区追踪记录整理，按时间与风险等级分类呈现。<strong>特别提示</strong>：近期被标记预警的“飞云”与本站推荐的“飞V（FlyV）”为不同名称，切勿混淆。如果你正在寻找更稳妥的替代方案，可前往首页查看 <a href="/">稳定机场推荐</a> 并按月付或不限时流量包筛选。
+  </p>
+
+  {RUNAWAY_GROUPS.map((group) => (
+    <section id={group.id} class="mt-8">
+      <h2>{group.title}</h2>
+      <p class="text-sm text-slate-500">{group.subtitle}</p>
+
+      <div class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-2.5 my-4">
+        {group.items.map((item) => {
+          const isConfirmed = item.status === 'confirmed';
+          return (
+            <div
+              class:list={[
+                'p-3 rounded-xl border flex flex-col justify-between gap-1',
+                isConfirmed
+                  ? 'bg-rose-50/60 border-rose-200/80'
+                  : 'bg-amber-50/70 border-amber-200/80',
+              ]}
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-sm text-slate-900">
+                  {item.name}{item.date ? `（${item.date}）` : ''}
+                </span>
+                <span
+                  class:list={[
+                    'text-xs font-semibold shrink-0 px-2 py-0.5 rounded',
+                    isConfirmed ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900',
+                  ]}
+                >
+                  {item.statusLabel}
+                </span>
+              </div>
+              {item.note && <p class="text-xs text-slate-600">{item.note}</p>}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  ))}
+
+  <h2>如果正在使用的机场出现预警怎么办？</h2>
+  <ol>
+    <li><strong>立即停止续费长周期套餐</strong>，切勿因商家突然推出“买一年送两年”或超低折促销而追加充值。</li>
+    <li><strong>尽快准备备用线路</strong>，优先在 <a href="/guides/pay-as-you-go/">不限时流量包专题</a> 或首页 <a href="/">机场排行榜</a> 中准备一条低门槛月付/按量备用线路。</li>
+    <li><strong>学习识别跑路前兆</strong>：详细排查方法见 <a href="/knowledge/how-to-avoid-runaway-airports/">如何识别跑路前兆与主备防断网策略</a>。</li>
+  </ol>
+  <p>
+    若你发现某家机场已彻底失联或恢复运营，欢迎通过 <a href="/contact/">联系页面</a> 发送邮件反馈核实线索。
+  </p>
+</ArticleLayout>

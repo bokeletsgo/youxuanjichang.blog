@@ -1,0 +1,31 @@
+---
+import type { BrandCoupon } from '../data/brands';
+
+interface Props {
+  coupons: BrandCoupon[];
+  compact?: boolean;
+}
+
+const { coupons, compact = false } = Astro.props;
+---
+
+{coupons.length === 0 ? (
+  <span class="text-xs text-slate-400">暂无优惠码</span>
+) : (
+  <div class="flex flex-wrap gap-1.5">
+    {coupons.map((c) => (
+      <button
+        type="button"
+        data-copy-coupon={c.code}
+        class:list={[
+          'inline-flex items-center gap-1 rounded border border-dashed border-teal-400 bg-teal-50/70 text-teal-800 hover:bg-teal-100 transition-colors cursor-pointer text-left',
+          compact ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs',
+        ]}
+        title={`点击复制优惠码 ${c.code}（${c.rule}）`}
+      >
+        <code class="font-mono font-semibold">{c.code}</code>
+        <span class="text-teal-700/90">({c.rule})</span>
+      </button>
+    ))}
+  </div>
+)}

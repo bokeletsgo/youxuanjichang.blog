@@ -1,0 +1,62 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+---
+
+<ArticleLayout
+  title="Windows 与 macOS 机场官方客户端安装与分流配置教程 - 优选机场"
+  description="详细步骤讲解 Windows 与 macOS 电脑端机场官方客户端的架构选择、安全授权、规则分流、TUN 模式启用及常见代理冲突解决。"
+  h1="Windows 与 macOS 机场官方客户端安装与配置教程"
+  subtitle="电脑端配置官方客户端通常只需 3 分钟，但选错芯片安装包、未关闭旧代理或直接强杀进程，往往会导致连不上甚至国内网页也打不开。"
+  categoryLabel="电脑端教程"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '官方客户端总览', href: '/tutorials/official-clients-overview/' },
+    { name: 'Windows / macOS 教程', href: '/tutorials/windows-mac-client-guide/' },
+  ]}
+>
+  <p>
+    无论你是从首页 <a href="/">机场推荐</a> 中挑选了入门月付方案，还是刚开通新的专线套餐，Windows 与 macOS 电脑端通过官方客户端上手的步骤基本一致。按以下四步操作，可避开 90% 的安装与联网问题。
+  </p>
+
+  <h2>一、下载前核对系统架构（选错包会无法打开）</h2>
+  <ul>
+    <li><strong>Windows 用户</strong>：绝大多数现代电脑为 64 位系统，下载 <code>x64 / amd64</code> 版本的 <code>.exe</code> 安装包即可；若使用骁龙 ARM 笔记本则选择 <code>arm64</code> 版本。</li>
+    <li><strong>macOS 用户</strong>：点击屏幕左上角苹果图标 →“关于本机”查看芯片型号。M1 / M2 / M3 / M4 系列选择 <strong>Apple Silicon（arm64）</strong> 版本；老款 Intel 芯片 Mac 选择 <strong>Intel（x64）</strong> 版本。</li>
+  </ul>
+
+  <h2>二、安装与系统安全拦截放行</h2>
+  <ol>
+    <li><strong>安装前先清理旧代理环境</strong>：彻底退出电脑上正在运行的其他 VPN、游戏加速器，并暂时禁用浏览器里的 SwitchyOmega 等代理插件。</li>
+    <li><strong>Windows SmartScreen 提示处理</strong>：如果弹出“Windows 已保护你的电脑”，确认安装包确实来自所购机场官网用户后台后，点击“更多信息”→“仍要运行”。</li>
+    <li><strong>macOS“无法验证开发者”处理</strong>：将应用拖入“应用程序”文件夹后首次打开若被拦截，前往“系统设置 → 隐私与安全性”，拉到最下方找到对应拦截记录点击“仍要打开”并输入开机密码授权。</li>
+  </ol>
+
+  <h2>三、登录、模式选择与节点挑选</h2>
+  <div class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-3 my-5 text-xs">
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 text-sm mb-1">规则模式 / 智能分流（日常首选）</div>
+      <p class="text-slate-600 leading-relaxed">
+        国内网站（微信、网银、B站、国内网盘）走本地宽带直连，海外网站自动走代理节点。既不拖慢国内访问速度，又能大幅节省套餐流量。
+      </p>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 text-sm mb-1">全局模式 / TUN 虚拟网卡（按需开启）</div>
+      <p class="text-slate-600 leading-relaxed">
+        全局模式让所有浏览器流量走节点，适合排查分流遗漏；如果你使用命令行终端（Git、npm、Python、Docker）或桌面客户端不走系统代理，需开启 <strong>TUN 模式</strong>（需管理员权限）。
+      </p>
+    </div>
+  </div>
+  <p>
+    节点选择方面，日常查资料与低延迟浏览优先选香港、台湾、日本、新加坡节点；如需访问对香港 IP 有限制的 AI 服务（如 ChatGPT、Claude、Gemini），直接切换至日本、新加坡或美国节点即可。
+  </p>
+
+  <h2>四、电脑端最容易踩的 3 个使用误区</h2>
+  <ol>
+    <li><strong>直接任务管理器强杀或关机导致“断网”</strong>：异常退出可能使 Windows/macOS 系统代理仍指向本地代理端口（如 127.0.0.1:7890），导致国内网页也打不开。遇到该情况，重新打开客户端开启再正常关闭一次，或到系统“网络 → 代理设置”中手动关闭代理即可恢复。</li>
+    <li><strong>开着代理下载国内大文件或系统更新</strong>：在全局模式下更新国内游戏或下载大文件会瞬间耗尽几十 GB 套餐流量，日常务必保持规则/智能分流模式。</li>
+    <li><strong>长时间不更新客户端与节点列表</strong>：如果发现全线延迟超时，先点击客户端内的“刷新订阅 / 同步节点”。</li>
+  </ol>
+  <p>
+    手机端安装步骤请看 <a href="/tutorials/android-ios-client-guide/">Android 与 iOS 官方客户端教程</a>；若仍连不上，请对照 <a href="/tutorials/troubleshooting-connection/">连接超时与解锁排查指南</a> 逐项定位。
+  </p>
+</ArticleLayout>

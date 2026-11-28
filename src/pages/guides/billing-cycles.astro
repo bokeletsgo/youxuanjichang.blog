@@ -1,0 +1,77 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+---
+
+<ArticleLayout
+  title="年付机场与月付机场实际成本对比：季付、年付与不限时怎么选 - 优选机场"
+  description="用真实公开套餐算清月付、季付、年付小包与不限时流量包的真实年成本、折算单价、流量重置陷阱与跑路止损线，帮你理性选择付费周期。"
+  h1="年付机场与月付机场的实际成本对比：四类付费周期怎么选？"
+  subtitle="选机场不仅要看线路和流量，付费周期直接决定了你的真实单价和遇到突发异常时的最大亏损上限。"
+  categoryLabel="周期与成本对比"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '年付与月付成本对比', href: '/guides/billing-cycles/' },
+  ]}
+>
+  <p>
+    在浏览 <a href="/">优选机场</a> 整理的 30 家品牌资料时，几乎每家都同时提供月付、季付、年付小包甚至多年付。很多用户会被“年付折合每月只要 8 元”吸引，但忽略了两个核心问题：<strong>一是年付流量到底是每月刷新还是全年总计；二是如果服务商在第 4 个月停服，你的真实单月成本反而比月付更贵。</strong>
+  </p>
+
+  <h2>一、四种付费周期的真实账本与风险敞口对比</h2>
+  <div class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <h3 class="font-bold text-slate-900 text-base mb-1.5">1. 月付套餐（最大单次风险：¥15–¥30）</h3>
+      <p class="text-xs text-slate-600 leading-relaxed mb-2">代表区间：¥15–¥30/月，流量 50GB–200GB/月，每 30 天刷新。</p>
+      <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
+        <li><strong>真实年支出</strong>：以 ¥20/月为例，12 个月总计 ¥240（不计优惠码）。</li>
+        <li><strong>核心优势</strong>：试错成本极低，发现晚高峰拥堵或跑路前兆可随时止损切换。</li>
+        <li><strong>适用人群</strong>：所有首次接触某品牌的新手、把资金安全放在第一位的主力用户。</li>
+      </ul>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <h3 class="font-bold text-slate-900 text-base mb-1.5">2. 季付 / 半年付（最大单次风险：¥48–¥140）</h3>
+      <p class="text-xs text-slate-600 leading-relaxed mb-2">代表例子：一翻云限时季付 ¥48/季、暮光/灵动/二猫 ¥57/季、跨界云 ¥54/季。</p>
+      <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
+        <li><strong>真实折扣</strong>：通常比连买 3 个月便宜 5%–20%（如一翻云 ¥48 对比 3×¥20=¥60，省 20%）。</li>
+        <li><strong>核心优势</strong>：省去每月续费麻烦，且将风险周期严格锁定在 90 天内。</li>
+        <li><strong>适用人群</strong>：已用月付实测稳定 1–2 个月后的日常主力续费。</li>
+      </ul>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <h3 class="font-bold text-slate-900 text-base mb-1.5">3. 百元内年付小包（最大单次风险：¥84–¥119）</h3>
+      <p class="text-xs text-slate-600 leading-relaxed mb-2">分为“按月刷新”（如飞猫 ¥84/年 50GB/月、微风 ¥99/年 60GB/月）与“全年总额”（如飞V ¥99/年 65GB/年、暮光 ¥109/年 70GB/年）。</p>
+      <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
+        <li><strong>盈亏平衡点</strong>：相比 ¥20/月，只要稳定运行满 5 个月就已回本。</li>
+        <li><strong>风险边界</strong>：百元内年付小包绝对金额可控，但<strong>常规高价档的年付/两年付/三年付（¥500–¥2000+）风险极高，不建议盲目购买</strong>。</li>
+      </ul>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <h3 class="font-bold text-slate-900 text-base mb-1.5">4. 一次性不限时流量包（推荐档位：¥99–¥220）</h3>
+      <p class="text-xs text-slate-600 leading-relaxed mb-2">代表例子：微风/萤火虫/全球云/二猫/一翻 ¥100/100GB、神行 ¥99/100GB。</p>
+      <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
+        <li><strong>核心优势</strong>：不按月清零，适合月耗 &lt; 20GB 的轻度用户或作为第二条防断网备用线。</li>
+        <li><strong>注意</strong>：浪网与隐形人的一次性流量包有 1–3 台设备数限制。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>二、一组真实数字算例：年付到底比月付省多少？</h2>
+  <p>
+    以本站资料库中同时公布月付与年付价格的两类常见结构为例（均按原价计算，不含限时优惠码）：
+  </p>
+  <ul>
+    <li><strong>案例 1（常规主力档按年付）</strong>：以微风网络乘风档（200GB/月）为例，月付 ¥25/月，连买 12 个月为 ¥300；年付 ¥240/年，全年节省 ¥60（折合 8 折），需稳定用满 9.6 个月才比月付划算。</li>
+    <li><strong>案例 2（年付小包 vs 入门月付）</strong>：以飞猫云学生版（¥84/年，50GB/月）对比常规月付 ¥20/月，全年可省 ¥156，只要稳定用满 4.2 个月即回本。但前提是每月 50GB 确实够你用。</li>
+    <li><strong>案例 3（千万别被“两年/三年付”低单价诱惑）</strong>：部分品牌提供 ¥480/两年、¥675/三年甚至数千元的商业多年付。参考 <a href="/warnings/runaway-list/">2025–2026 跑路与预警名单</a>，代理行业生命周期不确定性极高，预付超过 12 个月的风险收益比极差。</li>
+  </ul>
+
+  <h2>三、三步确定最适合你的付费周期</h2>
+  <ol>
+    <li><strong>第 1 个月：固定选月付</strong>。哪怕最终打算转年付或季付，第一个月也只花 ¥15–¥25 验证本地宽带与晚高峰连通性。</li>
+    <li><strong>第 2 个月起按真实流量分流</strong>：年用量在 200GB 以内（月均约 16.7GB 以下）选 <a href="/guides/pay-as-you-go/">百元不限时包</a>（1–2 包 ¥100–¥200 比连买 12 个月 ¥20 月付更省钱）；月耗 20–60GB 且愿承担百元风险可选按月刷新的百元年付小包；月耗稳定超过 60–80GB 选月付或季付主力。</li>
+    <li><strong>刚需用户拆预算做主备</strong>：与其把 ¥240 一次押给一家年付，不如拆成“¥20 月付主力 + ¥100 另一家不限时备用”，抗风险能力高出一个量级。</li>
+  </ol>
+  <p>
+    下单前建议再对照 <a href="/knowledge/traffic-billing-and-reset/">机场流量倍率与重置口径避坑指南</a>，确认所选套餐没有隐藏高倍率或模糊重置条款。
+  </p>
+</ArticleLayout>

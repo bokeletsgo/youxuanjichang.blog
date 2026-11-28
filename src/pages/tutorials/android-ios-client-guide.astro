@@ -1,0 +1,54 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+---
+
+<ArticleLayout
+  title="Android 与 iOS 手机端机场官方客户端安装与保活教程 - 优选机场"
+  description="详解安卓/鸿蒙与 iPhone 安装机场官方客户端的完整流程，覆盖 APK 安装权限、海外 Apple ID 安全红线、后台保活与省流量技巧。"
+  h1="Android 与 iOS 移动端机场官方客户端安装与使用教程"
+  subtitle="相比电脑端，手机端在使用官方客户端时更容易遇到系统安全拦截、海外区 App Store 限制和锁屏断连问题。按本文步骤可一次配好。"
+  categoryLabel="手机端教程"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '官方客户端总览', href: '/tutorials/official-clients-overview/' },
+    { name: 'Android / iOS 教程', href: '/tutorials/android-ios-client-guide/' },
+  ]}
+>
+  <p>
+    手机是大多数人使用频率最高的终端。只要选好支持多端同时在线的方案（可先查看首页的 <a href="/">高性价比机场推荐</a> 或 <a href="/guides/beginner-and-devices/">新手与多设备限制指南</a>），按下方安卓或苹果系统的分步说明，几分钟即可在手机上完成配置。
+  </p>
+
+  <h2>一、Android（安卓 / 鸿蒙）安装与防断连设置</h2>
+  <ol>
+    <li><strong>从官网后台下载 APK</strong>：用手机自带浏览器或 Chrome 登录机场官网用户中心，下载对应 Android 官方客户端安装包（若遇到微信内置浏览器拦截下载，点右上角“在浏览器中打开”）。</li>
+    <li><strong>处理系统安全提醒</strong>：国内安卓/鸿蒙手机在安装非国内应用商店来源的 APK 时，常弹出“高风险提示”或“纯净模式拦截”。确认安装包来自所购机场官网后，在安装界面的“了解风险 / 继续安装”中放行即可（鸿蒙系统可临时在设置中关闭增强防护，装完再恢复）。</li>
+    <li><strong>授权 VPN 连接配置</strong>：登录账号后首次点击连接开关，系统会弹出“网络连接请求”，必须点“确定”授权建立本地 VPN 通道，顶部状态栏出现钥匙或 VPN 图标即表示生效。</li>
+    <li><strong>必须做好后台保活（防止锁屏 5 分钟断网）</strong>：国产安卓系统省电策略激进，极易在锁屏后杀掉代理进程。请完成两项设置：
+      <ul>
+        <li>打开手机“设置 → 应用管理 → 找到该客户端 → 耗电管理”，选择<strong>“允许后台高耗电 / 无限制”</strong>。</li>
+        <li>呼出手机多任务后台界面，将该客户端卡片<strong>下拉或点击菜单“锁定”</strong>，防止一键清理内存时被误杀。</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h2>二、iOS（iPhone / iPad）安装步骤与绝对安全红线</h2>
+  <ol>
+    <li><strong>为什么大陆区 App Store 搜不到？</strong>中国大陆区 App Store 不上架代理与 VPN 工具，iOS 端官方客户端通常需要通过<strong>海外地区（如美区、港区、日区）Apple ID</strong> 下载，或按官网指引通过苹果官方 <strong>TestFlight</strong> 安装。</li>
+    <li><strong>绝对安全红线：切勿在“设置 → iCloud”登录陌生共享账号！</strong>
+      <ul>
+        <li>如果你使用机场或第三方提供的共享海外 Apple ID，<strong>只允许打开 App Store → 点击右上角头像 → 划到底部退出原账号并在此登录</strong>；下载完 App 后立刻退出并换回自己的账号。</li>
+        <li><strong>严禁在手机“设置”顶部的 iCloud 处登录陌生账号</strong>，否则对方可以通过“查找我的 iPhone”远程锁机勒索。条件允许时，最稳妥的做法是自己注册一个专属美区 Apple ID。</li>
+      </ul>
+    </li>
+    <li><strong>授权添加 VPN 配置</strong>：安装完成后打开客户端登录账号，首次点击连接会提示“允许添加 VPN 配置”，通过面容 ID 或锁屏密码确认后即可正常使用。</li>
+  </ol>
+
+  <h2>三、手机端省流量与切网实用技巧</h2>
+  <ul>
+    <li><strong>日常锁定“规则 / 智能分流模式”</strong>：避免抖音、微信视频号、iCloud 照片备份和手机系统更新走代理通道，防止一晚跑光几十 GB 套餐流量。</li>
+    <li><strong>从 Wi-Fi 切到 4G/5G 突然无网</strong>：这是移动端网络栈切换的常见现象，只需在客户端内“断开再重连”一次，或手动刷新一次节点列表即可恢复。</li>
+  </ul>
+  <p>
+    如果手机端连接成功却打不开目标网页或 AI 应用，请继续查看 <a href="/tutorials/troubleshooting-connection/">连接超时与流媒体/AI 解锁排查指南</a>。
+  </p>
+</ArticleLayout>

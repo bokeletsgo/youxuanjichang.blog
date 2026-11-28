@@ -1,0 +1,102 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import AffiliateButton from '../../components/AffiliateButton.astro';
+import CouponBadges from '../../components/CouponBadges.astro';
+import { getBrandBySlug } from '../../data/brands';
+
+// 仅基于无硬冲突、已确认的入门月付套餐做客观算账对比（不改动任何原价）
+const valueRows = [
+  { slug: 'breezenet', plan: '乘风 (Riding)', price: 25, gb: 200, discountNote: 'weifeng90（9折）' },
+  { slug: '1fly', plan: '轻享版', price: 20, gb: 150, discountNote: '1FLYYUN（9折）' },
+  { slug: '2mao', plan: '白猫套餐', price: 20, gb: 130, discountNote: 'ermao888（85折）' },
+  { slug: 'yuzhou', plan: '行星基础版', price: 25, gb: 160, discountNote: 'YUZHOU553（新人8折）' },
+  { slug: 'flashleap', plan: '闪动 (Flicker)', price: 24, gb: 150, discountNote: 'shanyue（8折）' },
+  { slug: 'guangnian', plan: '入门版', price: 18, gb: 110, discountNote: '暂无优惠码' },
+  { slug: 'flyv', plan: '入门方案', price: 25, gb: 150, discountNote: 'fly20（8折）' },
+  { slug: 'flycat', plan: '星耀版', price: 25, gb: 150, discountNote: 'flycat888（8折）' },
+  { slug: 'firefly', plan: 'Firefly Lite', price: 25, gb: 150, discountNote: 'firefly（8折）' },
+  { slug: 'twilight-network', plan: '基础版', price: 20, gb: 120, discountNote: 'mm88（8折）' },
+  { slug: 'kuajie', plan: '轻云 Lite', price: 20, gb: 120, discountNote: 'kuajie（新人8折）/ kuajie80（续费8折）' },
+  { slug: 'globalcloud', plan: 'BGP 入门方案', price: 20, gb: 120, discountNote: 'qq88（8折）' },
+  { slug: 'invisible', plan: '白银纪元', price: 24, gb: 144, discountNote: 'yxr888（8折）' },
+  { slug: 'shenxing', plan: '神行·性价包', price: 19.88, gb: 100, discountNote: 'sx0077（7折）' },
+  { slug: 'dalaoyun', plan: '财云·福利版', price: 19.99, gb: 100, discountNote: 'dly888（7折，限时）' },
+  { slug: 'lingdongyun', plan: '灵动·拂风', price: 20, gb: 100, discountNote: 'ld888（8折）' },
+  { slug: 'wavenet', plan: '浪网 入门', price: 30, gb: 150, discountNote: 'lw888（6折，限时）' },
+  { slug: 'laddercloud', plan: '初阶网络·基础视界', price: 25, gb: 125, discountNote: '2hy85（年付以下85折，限时）' },
+  { slug: 'sujie', plan: '单月试用 15 元', price: 15, gb: 50, discountNote: '试用档暂不参加优惠' },
+];
+---
+
+<ArticleLayout
+  title="高性价比机场套餐对比：每 100GB 真实单价、折扣与隐性成本算账 - 优选机场"
+  description="不看噱头标价，用真实公式核算 19 家已确认入门月付套餐的每 100GB 单价、叠加优惠码规则与计费口径，帮你挑出真正高性价比的实用机场。"
+  h1="高性价比机场怎么算账？每 100GB 单价、优惠码与隐性成本横评"
+  subtitle="标价最低不等于性价比最高。把月付原价、流量额度、优惠码适用规则、计费倍率与续费稳定性放在同一张表里算账，真相一目了然。"
+  categoryLabel="性价比横评"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '高性价比机场横评', href: '/guides/high-value-airports/' },
+  ]}
+>
+  <p>
+    谈到<strong>高性价比机场</strong>，很多新手会直接把“价格最便宜”和“性价比最高”画上等号。但实际使用中，同样花 20–25 元买一个月付套餐，有的只给 50GB–100GB，有的给到 150GB–200GB；有的仅首单打折，有的续费也能打 8 折。本文专门基于本站 30 家资料库中<strong>无价格口径冲突</strong>的已确认入门月付套餐，按“每 100GB 原价单价”做一次客观算账。如需查看全部 30 家综合排名，请前往首页 <a href="/">高性价比机场推荐</a>。
+  </p>
+
+  <h2>一、高性价比机场的四维算账公式</h2>
+  <ol>
+    <li><strong>每 100GB 有效单价</strong> = <code>实际月付金额 ÷ (月流量 GB ÷ 100) × 节点倍率</code>。若主力节点为 1x 倍率，单价越低说明单位流量越划算。</li>
+    <li><strong>核对优惠码是否限于首单</strong>：例如跨界云明确给出新人 8 折（<code>kuajie</code>）与续费 8 折（<code>kuajie80</code>），宇宙云给出新用户 8 折与老用户 9 折/95 折分层规则；而多数限时码是否支持续费需以结算页为准。</li>
+    <li><strong>区分真实月耗与“溢价浪费”</strong>：如果你每月只用 30GB，买 ¥25/200GB 虽然每 100GB 单价只要 ¥12.5，但浪费了 170GB；此时反而是 ¥99/年 小包或 ¥100 不限时 100GB 更省钱（详见 <a href="/guides/billing-cycles/">年付 vs 月付实际成本对比</a>）。</li>
+    <li><strong>计入时间与断网隐性成本</strong>：如果某家极低价服务经常断连、需要频繁换节点或面临跑路风险，省下的几块钱远不如稳定省心划算。</li>
+  </ol>
+
+  <h2>二、已确认入门月付套餐：每 100GB 原价单价对照（按单价从低到高）</h2>
+  <p>
+    下表严格依据原始资料中的月付入门档原价计算（未擅自折算未经证实的折扣后实付额，优惠码以官网结算页生效为准）：
+  </p>
+
+  <div class="not-prose space-y-2.5 my-5">
+    <div class="hidden sm:grid sm:grid-cols-12 gap-2 px-4 py-2.5 bg-slate-900 text-slate-100 text-xs font-semibold rounded-t-xl">
+      <div class="col-span-3">品牌与入门月付档</div>
+      <div class="col-span-2">原价 / 流量</div>
+      <div class="col-span-2">每 100GB 原价</div>
+      <div class="col-span-3">公开优惠码</div>
+      <div class="col-span-2 text-right">操作</div>
+    </div>
+    {valueRows.map((row) => {
+      const b = getBrandBySlug(row.slug);
+      if (!b) return null;
+      const per100 = (row.price / (row.gb / 100)).toFixed(2);
+      return (
+        <div class="p-3.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-start sm:items-center text-xs">
+          <div class="sm:col-span-3">
+            <div class="font-bold text-slate-900 text-sm sm:text-xs">
+              #{b.rank} <a href={`/airports/${b.slug}/`} class="hover:text-teal-700">{b.name}</a>
+            </div>
+            <div class="text-slate-500">{row.plan}</div>
+          </div>
+          <div class="sm:col-span-2 font-medium text-slate-800">
+            ¥{row.price}/月 · {row.gb}GB
+          </div>
+          <div class="sm:col-span-2 font-bold text-teal-800">
+            ¥{per100} / 100GB
+          </div>
+          <div class="sm:col-span-3">
+            {b.coupons.length > 0 ? <CouponBadges coupons={b.coupons} compact /> : <span class="text-slate-400">{row.discountNote}</span>}
+          </div>
+          <div class="sm:col-span-2 flex sm:justify-end">
+            <AffiliateButton slug={b.slug} brandName={b.name} size="sm" variant="outline" label="直达" />
+          </div>
+        </div>
+      );
+    })}
+  </div>
+
+  <h2>三、从数据中能看出的三个实用结论</h2>
+  <ul>
+    <li><strong>20–25 元入门月付档的每 100GB 原价分布在 ¥12.50–¥20.00（多数集中在 ¥15.38–¥16.67）</strong>：其中微风网络（乘风 ¥25/200GB，¥12.50/100GB）、一翻云（轻享版 ¥20/150GB，¥13.33/100GB）、二猫云（白猫 ¥20/130GB，¥15.38/100GB）在入门月付单价上较突出。</li>
+    <li><strong>大折扣限时码对首单成本影响显著</strong>：例如浪网原价 ¥30/150GB（¥20/100GB），但配有限时 6 折码 <code>lw888</code>；神行加速与大佬云配有 7 折码，实际入手前可在官网结算页核实折后实付。</li>
+    <li><strong>如果你每月用量超过 500GB</strong>：中高阶大流量档的每 100GB 单价往往比入门月付再降 25%–40%，建议直接查看 <a href="/guides/high-traffic-airports/">大流量机场套餐（500GB–2TB）单价对比</a>。</li>
+  </ul>
+</ArticleLayout>

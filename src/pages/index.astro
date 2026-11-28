@@ -1,0 +1,629 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandFilterBoard from '../components/BrandFilterBoard.astro';
+import AffiliateButton from '../components/AffiliateButton.astro';
+import CouponBadges from '../components/CouponBadges.astro';
+import { BRANDS, TOP_FIVE_BRANDS, getBrandBySlug } from '../data/brands';
+import { USE_CASE_SCENARIOS } from '../data/scenarios';
+import { RUNAWAY_GROUPS } from '../data/runaway';
+import { SITE } from '../data/site';
+
+const title = '优选机场｜稳定高速机场推荐、高性价比机场排行榜';
+const description =
+  '优选机场专注整理稳定、高速、高性价比的机场推荐与实用机场排行榜，提供30家机场套餐对比、月付/季付/年付/不限时流量包筛选、官方客户端教程及跑路预警名单，助你快速找到便宜实用的方案。';
+
+const octWarnings = RUNAWAY_GROUPS[0].items;
+const recentConfirmed = RUNAWAY_GROUPS[1].items.slice(0, 6);
+
+const HOME_FAQS = [
+  {
+    q: '新手第一次买机场，应该先选月付、年付还是不限时流量包？',
+    a: '建议新手一律先从 ¥15–¥25 的月付小档起步，在自己常用的宽带（电信、联通或移动）与晚高峰时段（20:00–23:00）验证连通性和延迟。确认表现符合预期后，再根据月均消耗决定是否转季付、百元内年付小包，或额外配一套 ¥100 左右的不限时流量包作应急备用。',
+  },
+  {
+    q: '为什么有些机场标价只要 8 元/月，点进去却要一次付 99 元？',
+    a: '这属于“年付折算月价”口径。例如本站排名第 1 的飞V年付标准轻量版标示 8.25 元，实际需要一次性支付 ¥99/年，且 65GB 为全年总流量额度而非每月刷新。选购时务必同时核对实际一次性支付金额与流量重置周期（按月刷新还是全年总额）。',
+  },
+  {
+    q: '为什么很多机场只推荐官方自研客户端，导入 Clash 需要审核？',
+    a: '为了防止低价套餐的订阅链接被爬虫批量抓取或多人共享倒卖，目前大量机场将常规与低价套餐默认绑定官方自研客户端（账号密码一键登录）；如果需要使用 Clash、Shadowrocket 等第三方通用订阅客户端，通常需要高付费套餐并满足邀请码审核条件。',
+  },
+  {
+    q: 'IEPL、IPLC 专线和普通 BGP 中转机场，普通用户日常使用差别大吗？',
+    a: '差异主要体现在晚高峰时段与对延迟敏感的场景。IPLC/IEPL 专线过境不经过公共国际拥堵出口，理论上晚高峰抖动更小；BGP 中转则通过国内多线入口优化三网路由，成本更低。但无论宣传何种线路，带宽超售比例和本地运营商路由匹配度同样关键，仍需先短周期验证。',
+  },
+  {
+    q: '榜单里写“不限设备”，为什么个别套餐还是限制 1–3 台设备？',
+    a: '多数机场的周期订阅（月付、季付、年付）默认不限制同时在线设备数，但部分品牌的一次性不限时流量包存在例外条款。例如本站收录的浪网与隐形人，其一次性流量包在原始资料中明确标注了限 1 台至 3 台设备，多设备家庭用户在购买不限时包前需特别留意。',
+  },
+  {
+    q: '如何尽量避免遇到机场跑路导致的资金损失和突然断网？',
+    a: '最实用的防损原则有三条：第一，拒绝在未充分验证前购买大额多年付或“终身无限流量”促销；第二，采用“1 家月付主力 + 1 家不限时小包备用”的主备组合；第三，每次续费前先核对本站的 2025–2026 跑路与高风险预警名单及官方群近期公告。',
+  },
+  {
+    q: '预算在 20 元以内、20–50 元和 50 元以上，分别能选到什么档位？',
+    a: '预算 20 元以内可关注百元内年付小包（如飞V ¥99/年、飞猫学生版 ¥84/年、微风清风 ¥99/年）或 ¥15–¥20 入门月付（如速界 ¥15、光年梯 ¥18、神行 ¥19.88、暮光/灵动/跨界/全球/二猫/一翻 ¥20）；20–50 元档可覆盖 150GB–380GB 主力月付；50 元以上则可选择 500GB–1.8TB 大流量或更高优先级专线档位。',
+  },
+  {
+    q: '本站的排名依据是什么？专线、倍率与解锁能力是否经过独立测速？',
+    a: '本站所有 30 家品牌均按固定商业与资料整理顺序呈现，并公开披露部分链接包含推广返佣（AFF）。文中提及的 IEPL/IPLC 专线、1x 计费倍率、原生 IP 及流媒体/AI 解锁均明确标注来源于品牌公开资料，本站不虚构亲测数据、测速截图或用户评价，对于存在核对差异的字段暂不公开展示。',
+  },
+];
+
+const homeSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    description,
+    inLanguage: 'zh-CN',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '优选机场推荐与排行榜',
+    numberOfItems: BRANDS.length,
+    itemListElement: BRANDS.map((b) => ({
+      '@type': 'ListItem',
+      position: b.rank,
+      name: `${b.name}（${b.englishName}）`,
+      ...(b.hasReviewPage ? { url: `${SITE.url}/airports/${b.slug}/` } : {}),
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: HOME_FAQS.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/" jsonLd={homeSchemas}>
+  <!-- Editorial Hero Section -->
+  <section class="bg-white border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <div class="max-w-4xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-medium mb-4">
+          <span>独立中文选购笔记</span>
+          <span>·</span>
+          <span>最近整理：{SITE.lastUpdated}</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 leading-tight tracking-tight">
+          优选机场推荐与排行榜
+        </h1>
+        <p class="mt-4 text-base text-slate-700 leading-relaxed">
+          对大多数中文用户来说，寻找稳定、高速且高性价比的机场并不缺名单，难的是在充斥着“折算月价噱头”“虚标倍率”“隐藏设备限制”和“突发跑路”的推广页里做出清醒判断。<strong>优选机场</strong>持续整理 30 家机场的公开套餐结构、优惠码、客户端规则与 2025–2026 跑路预警，帮你把真实成本与潜在边界看清后再做决定。
+        </p>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#top-five" class="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-teal-800 text-white text-sm font-medium transition-colors">
+            先看重点推荐 Top 5
+          </a>
+          <a href="#full-ranking" class="px-4 py-2.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-sm font-medium transition-colors">
+            筛选 30 家完整排行榜
+          </a>
+          <a href="#selection-dimensions" class="px-4 py-2.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-medium transition-colors">
+            稳定 / 高速 / 性价比选购方法
+          </a>
+          <a href="/warnings/runaway-list/" class="px-4 py-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-sm font-medium transition-colors">
+            查跑路与预警名单
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-14">
+    <!-- Section 1: Top 5 Priority Recommendations -->
+    <section id="top-five" aria-labelledby="top-five-heading">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+        <div>
+          <h2 id="top-five-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+            一、重点优选推荐 Top 5 与真实套餐差异对比
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            前五名覆盖了百元内年付轻量、20 元均衡月付、学生年付小包、200GB 起步大流量以及带公开 TG 群的限时折扣档，适合作为第一轮对比基准。
+          </p>
+        </div>
+        <a href="/airports/" class="text-sm font-medium text-teal-700 hover:underline shrink-0">
+          去品牌目录按关键词检索 →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {TOP_FIVE_BRANDS.map((brand) => (
+          <article class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:border-teal-300 transition-colors flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-900 text-teal-300 font-bold text-sm shrink-0">
+                    #{brand.rank}
+                  </span>
+                  <div>
+                    <h3 class="font-bold text-lg text-slate-900 leading-tight">
+                      <a href={`/airports/${brand.slug}/`} class="hover:text-teal-700 transition-colors">
+                        {brand.name}
+                      </a>
+                    </h3>
+                    <span class="text-xs text-slate-400">{brand.englishName}</span>
+                  </div>
+                </div>
+                {brand.publicPriceDisplay && (
+                  <span class="text-xs font-bold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-md shrink-0">
+                    {brand.publicPriceDisplay}
+                  </span>
+                )}
+              </div>
+
+              {brand.publicBillingNote && (
+                <p class="text-xs text-slate-500 bg-slate-50 rounded-lg px-3 py-2 border border-slate-100 mb-3 leading-relaxed">
+                  {brand.publicBillingNote}
+                </p>
+              )}
+
+              <p class="text-sm text-slate-600 leading-relaxed mb-3.5">
+                {brand.summary}
+              </p>
+
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                {brand.features.map((f) => (
+                  <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700">{f}</span>
+                ))}
+              </div>
+            </div>
+
+            <div class="pt-3.5 border-t border-slate-100 space-y-3">
+              <div>
+                <div class="text-[11px] text-slate-400 mb-1">可用优惠码（点击复制）</div>
+                <CouponBadges coupons={brand.coupons} compact />
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <a href={`/airports/${brand.slug}/`} class="text-xs font-semibold text-teal-700 hover:underline">
+                  查看完整套餐表 →
+                </a>
+                <AffiliateButton slug={brand.slug} brandName={brand.name} size="sm" />
+              </div>
+            </div>
+          </article>
+        ))}
+
+        <!-- Editorial reading guide card in the 6th slot -->
+        <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold text-teal-400 uppercase tracking-wider">下单前三项核对</span>
+            <h3 class="text-lg font-bold text-white mt-2 mb-3">如何在前五名中快速定下首单？</h3>
+            <ul class="space-y-2.5 text-sm text-slate-300 leading-relaxed">
+              <li>1. <strong>看清重置口径</strong>：飞V ¥99/年为 65GB 全年总额，微风 ¥99/年与飞猫 ¥84/年则是每月自动刷新，用途完全不同。</li>
+              <li>2. <strong>先月付后长期</strong>：首次测试本地电信/联通/移动宽带，优先用 ¥19.99–¥25 单月档试跑晚高峰。</li>
+              <li>3. <strong>留意客户端规则</strong>：五家通用订阅均标注“高付费套餐+邀请码审核”，新手默认用官方客户端最省心。</li>
+            </ul>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-800 flex flex-wrap gap-3">
+            <a href="/guides/billing-cycles/" class="text-xs font-medium text-teal-300 hover:text-teal-200 underline">
+              年付 vs 月付算账 →
+            </a>
+            <a href="/guides/beginner-and-devices/" class="text-xs font-medium text-sky-300 hover:text-sky-200 underline">
+              新手与设备限制指南 →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pillar 1 & 2: Moved right below Top 5 so mobile users reach Top 5 immediately -->
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="p-4 rounded-xl bg-white border border-slate-200/90 shadow-xs">
+          <h3 class="font-bold text-slate-900 text-sm mb-1.5">什么是值得选择的“优选机场”？</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            一家靠谱的机场不在于宣传语有多夸张，而在于四点可核验的基础素质：<strong>计费口径透明</strong>（明示实际支付周期、流量重置规则与计费倍率）、<strong>套餐梯度合理</strong>（支持低成本月付试错而非逼迫买多年付）、<strong>线路架构与客户端路径清晰</strong>（明确官方客户端与通用订阅边界），以及<strong>无集中跑路预警记录</strong>。
+          </p>
+        </div>
+        <div class="p-4 rounded-xl bg-white border border-slate-200/90 shadow-xs">
+          <h3 class="font-bold text-slate-900 text-sm mb-1.5">本站排名依据与商业推广边界声明</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            本站全部 30 家品牌严格保持固定展示排序，其中前五名为重点推广与详细对照对象，站内 30 家跳转按钮（<code>/go/*</code>）均已正式接入商业推广注册链接（AFF），可能产生返佣。我们<strong>明确区分商家公开资料与实测事实</strong>：所有专线、倍率及解锁说明均标注来自品牌公开资料，不虚构亲测速度或用户评价；对存在口径冲突的价格字段暂不公开展示。
+          </p>
+        </div>
+      </div>
+
+      <!-- Pillar 3: Deep factual comparison of Top 5 -->
+      <div class="mt-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 mb-3">排名前五品牌的核心差异、适用人群与使用限制拆解</h3>
+        <p class="text-sm text-slate-600 leading-relaxed mb-4">
+          前五名虽然都覆盖月付、年付与不限时流量包，但在入门流量、年付重置规则与风险提示上差异明显，选型时应按实际消耗而非单看“最低起步价”做决定：
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="font-bold text-slate-900 mb-1">#1 飞V（FlyV）vs #2 暮光加速</div>
+            <p class="text-slate-600">
+              <strong>飞V</strong> 的年付轻量版（¥99/年，65GB/年）与商业大流量（¥190/月 1.8TB）两头跨度大，还提供 ¥680/年 原生 IP 独享专线；需注意 8.25 元为年付折算且 65GB 为全年总额。<strong>暮光加速</strong> 则在常规月/季付上更均衡，¥20/月（120GB）起、支持 ¥57/季，适合偏好 Shadowsocks 协议与短周期续费的用户。
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="font-bold text-slate-900 mb-1">#3 飞猫云 vs #4 微风网络</div>
+            <p class="text-slate-600">
+              两家月付均从 ¥25/月起步，但 <strong>微风网络</strong> 乘风档起步给到 200GB/月（折合每 100GB 仅 ¥12.5），且 ¥100 即可买到 100GB 永不过期不限时包，对低频备用非常友好；<strong>飞猫云</strong> 则胜在拥有 ¥84/年（每月刷新 50GB）的学生小包，且多协议标注齐全（SS/Trojan/VLESS），但一次性流量包起步 ¥550/500GB 门槛较高。
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 md:col-span-2">
+            <div class="font-bold text-slate-900 mb-1">#5 大佬云的定位与额外注意事项</div>
+            <p class="text-slate-600">
+              <strong>大佬云</strong> 是前五名中唯一公开提供 Telegram 交流群（便于用户自行观察公告与反馈）的品牌，财云福利版 ¥19.99/月（100GB）并配有限时 7 折优惠码 <code>dly888</code>。但原始资料同时明确备注：其历史记录存在零速和解锁失败情况，因此更建议坚持月付先测本地晚高峰表现，切勿直接大额预付。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Full 30-Brand Interactive Ranking Board -->
+    <section id="full-ranking" aria-labelledby="full-ranking-heading">
+      <div class="mb-5">
+        <h2 id="full-ranking-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+          二、30 家优选机场完整排行榜与套餐筛选
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          保留全部 30 家原始排序，支持按月付、季付、年付小包、不限时流量包与大流量一键筛选；手机端自动呈纵向信息卡片，无需左右滑动。
+        </p>
+      </div>
+      <BrandFilterBoard brands={BRANDS} boardId="home-brand-board" />
+    </section>
+
+    <!-- Section 3: Core Dimensions (Pillars 4, 5, 6) -->
+    <section id="selection-dimensions" aria-labelledby="dimensions-heading" class="space-y-5">
+      <div>
+        <h2 id="dimensions-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+          三、如何判断稳定机场、高速机场与高性价比机场？
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          很多用户在搜索“稳定机场推荐”“高速机场推荐”或“高性价比机场推荐”时，往往只盯着某一个宣传卖点。把下面三个维度拆开评估，才能选到真正适合自己的长期方案。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Pillar 4: Stability -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full mb-3">
+              稳定性判断标准
+            </span>
+            <h3 class="text-lg font-bold text-slate-900 mb-2.5">稳定机场怎么挑？别只看“不掉线”口号</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-3">
+              真正的稳定性不是白天能打开网页，而是<strong>晚高峰（20:00–23:00）丢包率低、长期运行少维护、遇到波动有透明通知</strong>。选型时重点核查四点：是否采用 BGP 多线入口加专线过境、是否提供公开 TG 群或工单通知渠道、是否支持月付让你低成本验证、以及是否远离突然搞“买一送二”收割现金流的高危站点。
+            </p>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              对于远程办公或刚需用户，与其迷信“单一永不失联机场”，不如用“1 家月付主力 + 1 家不限时备用”构建容灾。
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100">
+            <a href="/guides/stable-airports/" class="text-xs font-semibold text-teal-700 hover:underline">
+              阅读完整指南：稳定机场判断标准与容灾选购 →
+            </a>
+          </div>
+        </article>
+
+        <!-- Pillar 5: Speed -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-xs font-semibold text-sky-800 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full mb-3">
+              线路与速度因素
+            </span>
+            <h3 class="text-lg font-bold text-slate-900 mb-2.5">高速机场取决于哪些真实技术因素？</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-3">
+              同样标称“不限速”，实际速度受四个硬条件共同决定：<strong>过境架构</strong>（IEPL/IPLC 物理专线避开公网出口拥堵）、<strong>带宽超售比</strong>（低价超售会让专线在晚高峰同样卡顿）、<strong>国内入口与运营商匹配</strong>（电信、联通、移动在不同入口机房的延迟差异可达数十毫秒），以及<strong>协议加密开销与本地设备性能</strong>。
+            </p>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              因此别人的测速截图只能参考，最可靠的方法是在自家宽带用单月小档实测晚高峰 4K 加载与丢包。
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100">
+            <a href="/guides/high-speed-airports/" class="text-xs font-semibold text-teal-700 hover:underline">
+              阅读完整指南：高速机场线路特点与提速选型 →
+            </a>
+          </div>
+        </article>
+
+        <!-- Pillar 6: Value -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full mb-3">
+              性价比算账方法
+            </span>
+            <h3 class="text-lg font-bold text-slate-900 mb-2.5">高性价比机场不能只看起步价数字</h3>
+            <p class="text-sm text-slate-600 leading-relaxed mb-3">
+              衡量性价比要算<strong>“有效每 100GB 单价 + 实际支付周期 + 计费倍率 + 设备限制”</strong>四笔账。例如同为 ¥25/月，微风网络给 200GB/月（¥12.5/100GB），而 125GB–150GB 档折合 ¥16.7–¥20/100GB；如果某家支持 8 折优惠码，折后单价会进一步拉开。同时要确认全节点是否为 1x 倍率，避免高倍率节点暗中耗尽流量。
+            </p>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              多设备用户还要核对一次性流量包是否限制设备数（如浪网、隐形人一次性包限 1–3 台）。
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100">
+            <a href="/guides/high-value-airports/" class="text-xs font-semibold text-teal-700 hover:underline">
+              阅读完整指南：高性价比机场单价横评与算账 →
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 4: Budget, Beginner/Official Clients, PAYG vs Monthly, Dedicated vs Transit (Pillars 7, 8, 9, 10) -->
+    <section aria-labelledby="decision-matrix-heading" class="space-y-5">
+      <div>
+        <h2 id="decision-matrix-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+          四、不同预算、付费方式与线路架构的实用决策对照
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          把预算区间、新手客户端门槛、不限时与月付差异以及专线与中转的区别放在同一页对照，帮你跳过试错弯路。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Pillar 7: Budget Tiers -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+          <h3 class="text-base font-bold text-slate-900 mb-3">不同预算下的机场选购建议</h3>
+          <div class="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="font-semibold text-slate-900 mb-0.5">百元以内年付 / ¥15–¥20 入门档（轻度查资料）</div>
+              <p>可重点关注 <strong>飞V（¥99/年 65GB全年）</strong>、<strong>飞猫云学生版（¥84/年 50GB/月）</strong>、<strong>微风清风（¥99/年 60GB/月）</strong>，或单月试错档 <strong>速界（¥15/月）</strong>、<strong>光年梯（¥18/月）</strong>、<strong>神行加速（¥19.88/月）</strong>、<strong>暮光/灵动/跨界/全球/二猫/一翻（¥20/月）</strong>。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="font-semibold text-slate-900 mb-0.5">¥24–¥50/月 主力档（追剧、AI 工具、远程办公）</div>
+              <p>此区间流量普遍在 150GB–380GB/月，可对比 <strong>微风乘风（¥25/200GB）</strong>、<strong>飞V 入门/进阶（¥25–¥50）</strong>、<strong>暮光标准（¥40/240GB）</strong>、<strong>闪跃飞跃（¥44/300GB）</strong>、<strong>一翻舒享（¥35/350GB）</strong>。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="font-semibold text-slate-900 mb-0.5">¥55–¥200/月 大流量档（500GB–2TB 重度/团队）</div>
+              <p>面向高清影音、大文件同步与多人工作室，详见 <a href="/guides/high-traffic-airports/" class="text-teal-700 underline font-medium">大流量机场套餐单价对比专题</a>（覆盖 500GB 至 2TB 档位）。</p>
+            </div>
+          </div>
+          <div class="mt-3 text-xs">
+            <a href="/guides/cheap-airports/" class="text-teal-700 font-semibold hover:underline">查看低预算便宜机场专题 →</a>
+          </div>
+        </div>
+
+        <!-- Pillar 8: Beginner & Official Clients -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+          <h3 class="text-base font-bold text-slate-900 mb-3">新手如何选机场与官方客户端？</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">
+            许多第一次接触代理工具的用户，最容易在“买完套餐却不会导入 Clash / 小火箭”这一步卡住。当前 30 家品牌普遍采用<strong>“基础档优先官方客户端、高付费套餐 + 邀请码审核开放通用订阅”</strong>的策略。
+          </p>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-600 list-disc pl-4 leading-relaxed">
+            <li><strong>普通手机/电脑用户</strong>：直接下载服务商官网后台提供的官方客户端，用注册邮箱登录后选“智能分流 / 规则模式”即可，无需手动维护订阅地址。</li>
+            <li><strong>需要软路由或第三方客户端</strong>：下单前务必确认目标档位是否满足通用订阅门槛（部分品牌如神行加速标注第三方客户端需联系客服）。</li>
+            <li><strong>多设备家庭用户</strong>：优先确认所选套餐是否受设备数例外限制。</li>
+          </ul>
+          <div class="mt-4 flex flex-wrap gap-3 text-xs">
+            <a href="/guides/beginner-and-devices/" class="text-teal-700 font-semibold hover:underline">新手选购与设备限制指南 →</a>
+            <a href="/tutorials/official-clients-overview/" class="text-sky-700 font-semibold hover:underline">官方客户端配置总览 →</a>
+          </div>
+        </div>
+
+        <!-- Pillar 9: PAYG vs Monthly -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+          <h3 class="text-base font-bold text-slate-900 mb-3">不限时流量包 vs 常规月付：怎么选更省钱？</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">
+            以常见的 <strong>¥100 / 100GB 不限时包（¥1/GB，按整包购买、余额结转）</strong> 对比 <strong>¥20/月 常规月付（¥240/年，按月清零）</strong>：
+          </p>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-600 list-disc pl-4 leading-relaxed">
+            <li><strong>选不限时流量包（年耗 ≤ 200GB，月均约 16.7GB 以内）</strong>：买 1–2 个百元 100GB 流量包（总计 ¥100–¥200）比连买 12 个月月付（¥240）更省钱，且余额不按月清零，极适合低频查资料、出差或作第二条应急备用线。</li>
+            <li><strong>选常规月付（月耗稳定 &gt; 20GB）</strong>：若年耗超过 200GB 需要买第 3 个百元包（¥300），总支出已高于 ¥20/月 全年费用（¥240；仅在对比 ¥25/月 = ¥300/年 时才与 3 包持平）。若每月稳定消耗 80GB–200GB，月付满额使用时的单位流量成本（约 ¥0.125–¥0.20/GB）仅为百元不限时包的 1/5 至 1/8。</li>
+          </ul>
+          <div class="mt-4 flex flex-wrap gap-3 text-xs">
+            <a href="/guides/pay-as-you-go/" class="text-teal-700 font-semibold hover:underline">查看不限时流量包汇总 →</a>
+            <a href="/guides/billing-cycles/" class="text-sky-700 font-semibold hover:underline">月付/年付成本对比 →</a>
+          </div>
+        </div>
+
+        <!-- Pillar 10: IPLC/IEPL vs Transit -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+          <h3 class="text-base font-bold text-slate-900 mb-3">IPLC / IEPL 专线与普通中转机场的选择差异</h3>
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">
+            两条路径的核心区别在<strong>跨境段是否走公共国际互联网出口</strong>：
+          </p>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-600 list-disc pl-4 leading-relaxed">
+            <li><strong>IPLC / IEPL 专线</strong>：通过物理/逻辑私有跨境通道传输，晚高峰不易受公网拥堵干扰，延迟通常更低且波动小，适合视频会议、开发拉取、4K 流媒体与游戏加速，但上游带宽成本较高。</li>
+            <li><strong>普通 BGP 中转 / 公网直连</strong>：先接入国内多线机房再转发海外，能优化三网路由绕行且价格门槛低，适合轻度网页浏览与预算有限用户，但特殊时段抗拥堵能力弱于优质专线。</li>
+          </ul>
+          <div class="mt-4 flex flex-wrap gap-3 text-xs">
+            <a href="/knowledge/iepl-iplc-bgp-guide/" class="text-teal-700 font-semibold hover:underline">深入阅读：IPLC/IEPL 专线与中转原理解析 →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Four Usage Scenarios -->
+    <section aria-labelledby="scenarios-heading">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+        <div>
+          <h2 id="scenarios-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+            五、按四大典型使用场景快速匹配
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            根据预算上限、月流量消耗与客户端习惯，直接对应到不同场景的代表方案。
+          </p>
+        </div>
+        <a href="/guides/use-cases/" class="text-sm font-medium text-teal-700 hover:underline shrink-0">
+          查看完整场景选购指南 →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {USE_CASE_SCENARIOS.map((sc) => (
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <h3 class="text-base font-bold text-slate-900">{sc.title}</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-4">{sc.subtitle}</p>
+            <div class="space-y-3">
+              {sc.picks.map((pick) => {
+                const b = getBrandBySlug(pick.brandSlug);
+                if (!b) return null;
+                return (
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                      {b.hasReviewPage ? (
+                        <a href={`/airports/${b.slug}/`} class="text-sm font-bold text-slate-900 hover:text-teal-700">
+                          #{b.rank} {b.name}（{b.englishName}）
+                        </a>
+                      ) : (
+                        <span class="text-sm font-bold text-slate-900">#{b.rank} {b.name}（{b.englishName}）</span>
+                      )}
+                      <span class="text-xs font-medium text-teal-700">{pick.planHighlight}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">{pick.reason}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Section 6: Runaway Risk & Long-Term Renewal Warning (Pillar 11) -->
+    <section aria-labelledby="warning-heading" class="bg-white rounded-2xl border border-rose-200/90 p-5 sm:p-7 shadow-xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-rose-100">
+        <div>
+          <span class="inline-block text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200 mb-2">
+            跑路风险与长期续费必看
+          </span>
+          <h2 id="warning-heading" class="text-xl font-bold text-slate-900">
+            六、机场跑路风险提示与 2025–2026 高风险预警速报
+          </h2>
+        </div>
+        <a href="/warnings/runaway-list/" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors shrink-0 text-center">
+          查看完整 40 家跑路与预警名单 →
+        </a>
+      </div>
+
+      <p class="text-sm text-slate-600 leading-relaxed mb-5">
+        无论宣传历史多久、线路多贵，代理服务行业受上游机房清退、跨境通道变动与现金流波动影响，<strong>没有任何一家机场能承诺“永不跑路”</strong>。长期续费时请牢记三条底线：不盲目囤 2–3 年大额长周期、遇到非节日“买一年送两年”异常促销提高警惕、主力月付外始终准备一条百元级不限时备用线路。
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <h3 class="text-sm font-bold text-amber-800 mb-3">10 月新标记高跑路预警</h3>
+          <div class="space-y-2">
+            {octWarnings.map((item) => (
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-200/70 text-sm">
+                <span class="font-medium text-slate-900">{item.name}</span>
+                <span class="text-xs font-semibold text-amber-800 shrink-0">{item.statusLabel}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold text-rose-800 mb-3">2026 年部分已确认跑路记录</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {recentConfirmed.map((item) => (
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-rose-50/60 border border-rose-200/60 text-xs">
+                <span class="font-medium text-slate-900 truncate">{item.name}{item.date ? `（${item.date}）` : ''}</span>
+                <span class="text-rose-700 font-semibold shrink-0">已跑路</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-4 text-xs text-slate-500">
+        如果你正在使用的服务出现节点大面积 0B 超时、群组禁言或工单失联，请立即参考 <a href="/knowledge/how-to-avoid-runaway-airports/" class="text-teal-700 underline">机场跑路前兆识别与主备防断网策略</a> 及时止损。
+      </p>
+    </section>
+
+    <!-- Section 7: Curated Topic Clusters (Bidirectional Semantic Links) -->
+    <section aria-labelledby="guides-heading">
+      <div class="mb-6">
+        <h2 id="guides-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+          七、全站选购专题、线路协议知识与官方客户端教程
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          首页提供综合排行与全局决策框架，以下独立专题分别围绕具体预算、流量、稳定性、线路原理与客户端排错展开深入分析。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <span class="text-xs font-semibold text-teal-700">核心选购专题（9 篇）</span>
+          <ul class="mt-3 space-y-2.5 text-sm">
+            <li><a href="/guides/stable-airports/" class="font-semibold text-slate-900 hover:text-teal-700 block">稳定机场判断标准与容灾选购</a></li>
+            <li><a href="/guides/high-speed-airports/" class="font-semibold text-slate-900 hover:text-teal-700 block">高速机场线路特点与速度分析</a></li>
+            <li><a href="/guides/high-value-airports/" class="font-semibold text-slate-900 hover:text-teal-700 block">高性价比机场单 GB 成本横评</a></li>
+            <li><a href="/guides/cheap-airports/" class="font-semibold text-slate-900 hover:text-teal-700 block">便宜机场与低预算套餐指南</a></li>
+            <li><a href="/guides/pay-as-you-go/" class="font-semibold text-slate-900 hover:text-teal-700 block">不限时机场与备用流量包整理</a></li>
+            <li><a href="/guides/high-traffic-airports/" class="font-semibold text-slate-900 hover:text-teal-700 block">大流量机场套餐对比（500GB–2TB）</a></li>
+            <li><a href="/guides/billing-cycles/" class="font-semibold text-slate-900 hover:text-teal-700 block">年付机场与月付机场实际成本对比</a></li>
+            <li><a href="/guides/beginner-and-devices/" class="font-semibold text-slate-900 hover:text-teal-700 block">新手机场选购与多设备限制分析</a></li>
+            <li><a href="/guides/use-cases/" class="font-semibold text-slate-900 hover:text-teal-700 block">四大使用场景对应套餐指南</a></li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <span class="text-xs font-semibold text-sky-700">线路、协议与避坑知识（4 篇）</span>
+          <ul class="mt-3 space-y-3 text-sm">
+            <li>
+              <a href="/knowledge/iepl-iplc-bgp-guide/" class="font-semibold text-slate-900 hover:text-teal-700 block">IPLC / IEPL 专线与 BGP 中转选购解析</a>
+              <span class="text-xs text-slate-500">拆解四类线路架构成本、晚高峰表现与落地 IP 关系</span>
+            </li>
+            <li>
+              <a href="/knowledge/proxy-protocols-guide/" class="font-semibold text-slate-900 hover:text-teal-700 block">Shadowsocks、VLESS 与 Trojan 协议对比</a>
+              <span class="text-xs text-slate-500">常见代理协议的加密开销、抗干扰能力与客户端兼容</span>
+            </li>
+            <li>
+              <a href="/knowledge/traffic-billing-and-reset/" class="font-semibold text-slate-900 hover:text-teal-700 block">计费倍率、流量重置与折算月价避坑</a>
+              <span class="text-xs text-slate-500">用真实案例算清 1x 倍率、按月重置与全年总额差异</span>
+            </li>
+            <li>
+              <a href="/knowledge/how-to-avoid-runaway-airports/" class="font-semibold text-slate-900 hover:text-teal-700 block">机场跑路前兆识别与主备容灾策略</a>
+              <span class="text-xs text-slate-500">四大跑路危险信号与可落地的低成本防断网方案</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <span class="text-xs font-semibold text-slate-700">官方客户端使用与排错教程（4 篇）</span>
+          <ul class="mt-3 space-y-3 text-sm">
+            <li>
+              <a href="/tutorials/official-clients-overview/" class="font-semibold text-slate-900 hover:text-teal-700 block">官方自研客户端 vs 通用订阅指南</a>
+              <span class="text-xs text-slate-500">新手一键登录路径与高付费通用订阅审核边界</span>
+            </li>
+            <li>
+              <a href="/tutorials/windows-mac-client-guide/" class="font-semibold text-slate-900 hover:text-teal-700 block">Windows / macOS 官方客户端配置教程</a>
+              <span class="text-xs text-slate-500">安装授权、规则分流、TUN 模式与代理冲突规避</span>
+            </li>
+            <li>
+              <a href="/tutorials/android-ios-client-guide/" class="font-semibold text-slate-900 hover:text-teal-700 block">Android / iOS 移动端官方客户端教程</a>
+              <span class="text-xs text-slate-500">安卓后台保活、海外 Apple ID 安全边界与省流量设置</span>
+            </li>
+            <li>
+              <a href="/tutorials/troubleshooting-connection/" class="font-semibold text-slate-900 hover:text-teal-700 block">连不上、节点超时与 AI 解锁排查</a>
+              <span class="text-xs text-slate-500">系统时间、本地代理冲突、地区节点切换与停服核查</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: Synced FAQ (Pillar 12 — 100% synced with FAQPage JSON-LD) -->
+    <section id="faq" aria-labelledby="faq-heading" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+        <div>
+          <h2 id="faq-heading" class="text-xl font-bold text-slate-900">八、机场选购常见问题解答（FAQ）</h2>
+          <p class="text-xs text-slate-500 mt-1">针对中文用户在选购、计费、客户端与防跑路中最常遇到的 8 个实际问题提供清晰解答。</p>
+        </div>
+        <a href="/about/" class="text-xs text-teal-700 hover:underline shrink-0">查看编辑原则与资料来源 →</a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+        {HOME_FAQS.map((item) => (
+          <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-100">
+            <h3 class="font-semibold text-slate-900 mb-2 leading-snug">{item.q}</h3>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">{item.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

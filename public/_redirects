@@ -1,0 +1,7 @@
+# Cloudflare Pages _redirects
+# 注意：Pages 的 _redirects 仅支持站内相对路径作为来源，不支持以完整域名(https://www.xxx)作为来源，
+# 此前写入的 www / http 域名级 301 规则会被 Cloudflare 判定为无效而忽略，现已移除。
+# 域名级跳转请在 Cloudflare 控制台配置（不依赖本文件）：
+#   1) SSL/TLS -> Edge Certificates -> 开启 Always Use HTTPS（http -> https）
+#   2) Rules -> Redirect Rules（或 Bulk Redirects）：www.youxuanjichang.blog/* -> https://youxuanjichang.blog/${1}，状态码 301
+# /go/* 推广跳转由 functions/go/[[path]].ts（服务端 302）处理，不在此文件配置。

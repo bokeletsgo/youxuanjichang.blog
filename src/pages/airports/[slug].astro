@@ -1,0 +1,248 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import AffiliateButton from '../../components/AffiliateButton.astro';
+import CouponBadges from '../../components/CouponBadges.astro';
+import { BRANDS, REVIEWED_BRANDS, type BrandItem } from '../../data/brands';
+import { BRAND_EDITORIAL } from '../../data/brand-editorial';
+
+export function getStaticPaths() {
+  return REVIEWED_BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: BrandItem;
+}
+
+const { brand } = Astro.props;
+const editorial = BRAND_EDITORIAL[brand.slug];
+
+// 基于原始公开套餐做纯算术成本分析（绝不改写任何原价或编造数据）
+function parseTrafficGb(text: string): number | null {
+  const tb = text.match(/([\d.]+)\s*TB/i);
+  if (tb) return parseFloat(tb[1]) * 1000;
+  const gb = text.match(/([\d.]+)\s*GB?/i);
+  if (gb) return parseFloat(gb[1]);
+  return null;
+}
+
+function parseMonthlyPrice(text: string): number | null {
+  const m = text.match(/¥\s*([\d.]+)\s*\/\s*月/);
+  return m ? parseFloat(m[1]) : null;
+}
+
+function parsePaygPrice(text: string): number | null {
+  const m = text.match(/¥\s*([\d.]+)\s*\/\s*(?:一次性|次)/);
+  return m ? parseFloat(m[1]) : null;
+}
+
+const monthlyMetrics = brand.plans
+  .filter((p) => !p.name.includes('定制') && !p.name.includes('独享'))
+  .map((p) => {
+    const price = parseMonthlyPrice(p.priceText);
+    const gb = parseTrafficGb(p.trafficText);
+    if (!price || !gb) return null;
+    return { name: p.name, price, gb, per100: Number(((price / gb) * 100).toFixed(2)) };
+  })
+  .filter((x): x is NonNullable<typeof x> => x !== null);
+
+const paygMetrics = brand.plans
+  .filter((p) => (p.cycleText.includes('不限时') || p.cycleText.includes('一次性')) && !p.name.includes('定制') && !p.name.includes('家宽'))
+  .map((p) => {
+    const price = parsePaygPrice(p.priceText);
+    const gb = parseTrafficGb(p.trafficText);
+    if (!price || !gb) return null;
+    return { name: p.name, price, gb, perGb: Number((price / gb).toFixed(2)) };
+  })
+  .filter((x): x is NonNullable<typeof x> => x !== null);
+
+const lowestMonthly = monthlyMetrics.length > 0 ? monthlyMetrics.reduce((a, b) => (a.price < b.price ? a : b)) : null;
+const bestValueMonthly = monthlyMetrics.length > 0 ? monthlyMetrics.reduce((a, b) => (a.per100 < b.per100 ? a : b)) : null;
+const lowestPayg = paygMetrics.length > 0 ? paygMetrics.reduce((a, b) => (a.price < b.price ? a : b)) : null;
+
+const prevBrand = REVIEWED_BRANDS.find(
+  (b) => b.rank < brand.rank && b.rank === Math.max(...REVIEWED_BRANDS.filter((x) => x.rank < brand.rank).map((x) => x.rank))
+);
+const nextBrand = REVIEWED_BRANDS.find(
+  (b) => b.rank > brand.rank && b.rank === Math.min(...REVIEWED_BRANDS.filter((x) => x.rank > brand.rank).map((x) => x.rank))
+);
+
+const title = `${brand.name}（${brand.englishName}）套餐价格、优惠码与选购整理 - 优选机场`;
+const description = `${brand.name}（${brand.englishName}）公开套餐与优惠码整理：${brand.publicPriceDisplay ? `参考起步 ${brand.publicPriceDisplay}，` : ''}汇总各档流量、每100GB成本算账、付款周期、设备政策与注意事项。`;
+---
+
+<ArticleLayout
+  title={title}
+  description={description}
+  h1={`${brand.name}（${brand.englishName}）套餐与选购资料整理`}
+  subtitle={brand.summary}
+  categoryLabel={`品牌资料 · 排名 #${brand.rank}`}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '全部机场', href: '/airports/' },
+    { name: `${brand.name}（${brand.englishName}）`, href: `/airports/${brand.slug}/` },
+  ]}
+>
+  <!-- Key Specs Summary Box -->
+  <div class="not-prose bg-slate-50 rounded-xl border border-slate-200 p-4 sm:p-5 mb-7 space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+      <div class="bg-white rounded-lg border border-slate-200/80 p-3">
+        <div class="text-xs text-slate-400">本站排名</div>
+        <div class="font-bold text-slate-900 mt-0.5">第 {brand.rank} 位（共 {BRANDS.length} 家）</div>
+      </div>
+
+      {brand.publicPriceDisplay && (
+        <div class="bg-white rounded-lg border border-slate-200/80 p-3">
+          <div class="text-xs text-slate-400">参考起步口径</div>
+          <div class="font-bold text-teal-800 mt-0.5">{brand.publicPriceDisplay}</div>
+        </div>
+      )}
+
+      <div class="bg-white rounded-lg border border-slate-200/80 p-3">
+        <div class="text-xs text-slate-400">设备连接规则</div>
+        <div class="font-medium text-slate-800 mt-0.5 text-xs leading-relaxed">{brand.deviceLimitNote}</div>
+      </div>
+
+      <div class="bg-white rounded-lg border border-slate-200/80 p-3">
+        <div class="text-xs text-slate-400">通用订阅说明</div>
+        <div class="font-medium text-slate-800 mt-0.5 text-xs leading-relaxed">{brand.universalSubNote}</div>
+      </div>
+
+      {brand.publicPayAsYouGo !== null && (
+        <div class="bg-white rounded-lg border border-slate-200/80 p-3">
+          <div class="text-xs text-slate-400">是否提供不限时流量包</div>
+          <div class="font-semibold text-slate-900 mt-0.5">{brand.publicPayAsYouGo ? '是（支持一次性不限时包）' : '否（以周期订阅为主）'}</div>
+        </div>
+      )}
+
+      {brand.tgUrl && (
+        <div class="bg-white rounded-lg border border-slate-200/80 p-3">
+          <div class="text-xs text-slate-400">官方社群</div>
+          <div class="mt-0.5">
+            <a href={brand.tgUrl} target="_blank" rel="noopener noreferrer nofollow" class="text-xs font-semibold text-sky-700 hover:underline break-all">
+              Telegram 群组 ↗
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+
+    {brand.publicBillingNote && (
+      <p class="text-xs text-slate-600 bg-white rounded-lg border border-slate-200/80 px-3 py-2 leading-relaxed">
+        <strong>价格与周期说明：</strong>{brand.publicBillingNote}
+      </p>
+    )}
+
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200/80">
+      <div>
+        <div class="text-[11px] text-slate-400 mb-1">优惠码（点击复制）</div>
+        <CouponBadges coupons={brand.coupons} />
+      </div>
+      <AffiliateButton slug={brand.slug} brandName={brand.name} />
+    </div>
+  </div>
+
+  <h2>一、{brand.name} 套餐结构、成本算账与适用人群</h2>
+  <p>{editorial.planAnalysis}</p>
+  <p><strong>适用人群参考：</strong>{editorial.audienceFit}</p>
+
+  {(lowestMonthly || bestValueMonthly || lowestPayg) && (
+    <div class="not-prose grid grid-cols-1 sm:grid-cols-3 gap-3 my-5 text-xs">
+      {lowestMonthly && (
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-slate-400 mb-1">已确认最低月付档</div>
+          <div class="font-bold text-slate-900 text-sm">¥{lowestMonthly.price}/月 · {lowestMonthly.gb}GB</div>
+          <div class="text-teal-800 mt-0.5">折合原价约 ¥{lowestMonthly.per100} / 100GB</div>
+        </div>
+      )}
+      {bestValueMonthly && (
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-slate-400 mb-1">常规月付最低单价档</div>
+          <div class="font-bold text-slate-900 text-sm">{bestValueMonthly.name}</div>
+          <div class="text-teal-800 mt-0.5">折合原价约 ¥{bestValueMonthly.per100} / 100GB</div>
+        </div>
+      )}
+      {lowestPayg && (
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-slate-400 mb-1">最低门槛不限时包</div>
+          <div class="font-bold text-slate-900 text-sm">¥{lowestPayg.price} / {lowestPayg.gb}GB</div>
+          <div class="text-teal-800 mt-0.5">折合原价约 ¥{lowestPayg.perGb} / GB</div>
+        </div>
+      )}
+    </div>
+  )}
+
+  <ul>
+    {brand.features.map((f) => (
+      <li>{f}</li>
+    ))}
+  </ul>
+
+  <h2>二、{brand.name} 公开套餐与价格明细</h2>
+  <p>
+    以下共整理 {brand.plans.length} 档已确认公开套餐，均保留原始价格与流量口径；实际优惠码适用范围、流量重置日及最新售价请以服务商官网结算页为准。
+  </p>
+
+  <!-- Single-DOM responsive plan table (cards on mobile, 12-col table rows on sm+, ZERO duplicate HTML) -->
+  <div class="not-prose sm:rounded-xl sm:border sm:border-slate-200 sm:overflow-hidden my-5">
+    <div class="hidden sm:grid sm:grid-cols-12 gap-2 px-4 py-2.5 bg-slate-900 text-slate-100 text-xs font-semibold">
+      <div class="col-span-3">套餐名称</div>
+      <div class="col-span-3">价格与周期</div>
+      <div class="col-span-2">流量额度</div>
+      <div class="col-span-4">适用说明 / 备注</div>
+    </div>
+    <div class="space-y-3 sm:space-y-0 sm:divide-y sm:divide-slate-200/80 sm:bg-white text-xs">
+      {brand.plans.map((p) => (
+        <div class="p-3.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-none bg-slate-50 sm:bg-white border border-slate-200 sm:border-0 grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-2 items-start hover:sm:bg-slate-50/80">
+          <div class="sm:col-span-3 flex items-start justify-between sm:block gap-2">
+            <span class="font-bold sm:font-semibold text-slate-900 text-sm sm:text-xs">{p.name}</span>
+            <span class="sm:hidden font-bold text-teal-800 shrink-0">{p.trafficText}</span>
+          </div>
+          <div class="sm:col-span-3">
+            <div class="font-semibold sm:font-bold text-teal-700 sm:text-teal-800">{p.priceText}</div>
+            <div class="text-[11px] text-slate-500 sm:text-slate-400 mt-0.5">{p.cycleText}</div>
+          </div>
+          <div class="hidden sm:block sm:col-span-2 font-medium text-slate-800">{p.trafficText}</div>
+          <div class="sm:col-span-4 text-slate-600 leading-relaxed">{p.note}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <h2>三、选购 {brand.name} 前的重点注意事项与风险边界</h2>
+  <ol>
+    {editorial.cautionNotes.map((note) => (
+      <li>{note}</li>
+    ))}
+    <li>
+      <strong>本地验证与客户端准备</strong>：商家宣传的线路架构与解锁能力均可能随地区运营商（电信/联通/移动）与时段波动，建议先用低门槛短周期档位在晚高峰验证；如使用官方客户端，可先阅读 <a href="/tutorials/official-clients-overview/">官方客户端与通用订阅指南</a>。
+    </li>
+    <li>
+      <strong>站内延伸对比</strong>：<a href={editorial.relatedGuide.href}>{editorial.relatedGuide.label}</a>。{editorial.homeAnchor.contextPrefix} <a href="/">{editorial.homeAnchor.text}</a> {editorial.homeAnchor.contextSuffix}
+    </li>
+  </ol>
+
+  <!-- Neighbor navigation -->
+  <div class="not-prose mt-8 pt-5 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs">
+    {prevBrand ? (
+      <a href={`/airports/${prevBrand.slug}/`} class="px-3.5 py-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium">
+        ← 上一个：#{prevBrand.rank} {prevBrand.name}
+      </a>
+    ) : (
+      <a href="/airports/" class="px-3.5 py-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium">
+        ← 查看全部 30 家机场目录
+      </a>
+    )}
+    {nextBrand ? (
+      <a href={`/airports/${nextBrand.slug}/`} class="px-3.5 py-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium text-right">
+        下一个：#{nextBrand.rank} {nextBrand.name} →
+      </a>
+    ) : (
+      <a href="/airports/" class="px-3.5 py-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-medium text-right">
+        浏览全部 30 家机场目录 →
+      </a>
+    )}
+  </div>
+</ArticleLayout>

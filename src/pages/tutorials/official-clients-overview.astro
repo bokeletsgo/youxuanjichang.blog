@@ -1,0 +1,60 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+---
+
+<ArticleLayout
+  title="机场官方客户端 vs 通用订阅客户端对比：新手怎么选与审核规则 - 优选机场"
+  description="深入解析机场官方自研客户端与 Clash、Shadowrocket 等第三方通用订阅客户端的优缺点、安全边界及高付费套餐邀请码审核规则。"
+  h1="机场官方自研客户端 vs 通用订阅客户端：区别、边界与选择指南"
+  subtitle="很多新手买完套餐后第一件事就是到处找 Clash 订阅链接，结果发现后台只提供官方客户端下载。本文把行业规则与选型路径一次讲透。"
+  categoryLabel="客户端教程"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '官方客户端总览', href: '/tutorials/official-clients-overview/' },
+  ]}
+>
+  <p>
+    在浏览 <a href="/">优选机场</a> 整理的 30 家对比榜单时，你会看到一个贯穿全站的普遍规则：绝大多数机场在基础与常规档位默认提供<strong>官方自研（或定制）客户端</strong>，而第三方通用订阅链接统一标注为“高付费套餐 + 邀请码才能进入审核”。理解这一机制，能帮你省去大量买错档位或反复找客服的精力。
+  </p>
+
+  <h2>一、为什么越来越多机场主推官方客户端？</h2>
+  <ul>
+    <li><strong>防订阅爬取与多人倒卖</strong>：纯文本通用订阅链接一旦泄露，很容易被第三方抓取并转卖，导致正规用户的晚高峰带宽被挤占。官方客户端通过账号登录与令牌验证，能有效收敛异常滥用。</li>
+    <li><strong>大幅降低新手配置门槛</strong>：以前新手用 Clash 需要理解 YAML 配置、TUN 虚拟网卡、DNS 污染与规则集更新；官方客户端把登录、节点同步与智能分流封装成“一键开关”，几分钟就能上手。</li>
+    <li><strong>自动热更新入口与协议</strong>：当机房变更入口 IP 或升级协议内核时，官方客户端可以自动拉取最新配置，显著减少“订阅更新失败”报错。</li>
+  </ul>
+
+  <h2>二、官方客户端 vs 通用订阅客户端：全维度对比</h2>
+  <div class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <h3 class="font-bold text-slate-900 text-base mb-1.5">官方客户端（推荐普通用户）</h3>
+      <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+        <li><strong>上手速度</strong>：极快，下载安装后输入注册邮箱与密码即可一键连接。</li>
+        <li><strong>分流维护</strong>：内置国内直连/海外代理分流规则，无需手动更新规则集。</li>
+        <li><strong>局限性</strong>：同一款官方客户端只能登录该品牌自家节点，无法在一个软件里同时聚合多家机场节点，也无法直接刷入 OpenWrt 软路由。</li>
+      </ul>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <h3 class="font-bold text-slate-900 text-base mb-1.5">通用订阅（Clash / 小火箭 / Sing-box）</h3>
+      <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4 leading-relaxed">
+        <li><strong>自由度</strong>：极高，支持多机场主备自动测速切换、自定义域名/进程分流规则与软路由全屋代理。</li>
+        <li><strong>获取门槛</strong>：普遍需要高付费档位并通过邀请码审核（如神行加速明确标注第三方客户端需联系客服）。</li>
+        <li><strong>适用人群</strong>：开发者、软路由玩家、需要精细控制国内外分流规则的进阶用户。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>三、使用官方客户端的安全注意事项</h2>
+  <ol>
+    <li><strong>只从所购机场的官网用户后台下载</strong>：绝对不要通过搜索引擎竞价广告、陌生网盘或群内不明文件下载所谓“破解版/绿色版”客户端，谨防木马窃取账号。</li>
+    <li><strong>注册账号使用独立密码</strong>：不要与你的主邮箱、银行或常用社交软件使用相同密码，养成隔离习惯。</li>
+    <li><strong>切换不同品牌客户端前彻底退出旧程序</strong>：如果你按 <a href="/guides/stable-airports/">1+1 主备方案</a> 同时安装了两家机场的官方客户端，切换时务必先关闭前一个客户端的代理开关再启动另一个，避免系统代理端口互相冲突。</li>
+  </ol>
+
+  <h2>四、按你的设备直接进入分平台图文步骤</h2>
+  <ul>
+    <li>电脑端用户请看：<a href="/tutorials/windows-mac-client-guide/">Windows 与 macOS 官方客户端安装与分流配置教程</a></li>
+    <li>手机端用户请看：<a href="/tutorials/android-ios-client-guide/">Android 与 iOS 移动端官方客户端安装与保活教程</a></li>
+    <li>连不上或 AI 报错请看：<a href="/tutorials/troubleshooting-connection/">节点超时、代理冲突与流媒体/AI 解锁排查指南</a></li>
+  </ul>
+</ArticleLayout>

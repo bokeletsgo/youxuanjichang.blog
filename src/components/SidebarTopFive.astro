@@ -1,0 +1,56 @@
+---
+import { TOP_FIVE_BRANDS } from '../data/brands';
+import AffiliateButton from './AffiliateButton.astro';
+import CouponBadges from './CouponBadges.astro';
+---
+
+<aside class="space-y-6" aria-label="侧边栏推荐与导航">
+  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+    <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100">
+      <h2 class="text-sm font-bold text-slate-900">重点推荐 Top 5</h2>
+      <a href="/" class="text-xs text-teal-700 hover:underline">完整榜单 →</a>
+    </div>
+    <p class="text-xs text-slate-500 mb-3.5 leading-relaxed">
+      按本站固定排序整理，点击优惠码可一键复制。建议优先以月付方式验证本地线路表现。
+    </p>
+    <div class="space-y-3.5">
+      {TOP_FIVE_BRANDS.map((brand) => (
+        <div class="p-3 rounded-lg bg-slate-50/80 border border-slate-200/70">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <a href={`/airports/${brand.slug}/`} class="font-semibold text-sm text-slate-900 hover:text-teal-700 flex items-center gap-1.5">
+              <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-slate-900 text-white text-[11px] font-bold">
+                {brand.rank}
+              </span>
+              <span>{brand.name}</span>
+            </a>
+            {brand.publicPriceDisplay && (
+              <span class="text-xs font-semibold text-teal-700 shrink-0">{brand.publicPriceDisplay}</span>
+            )}
+          </div>
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <CouponBadges coupons={brand.coupons} compact />
+            <AffiliateButton slug={brand.slug} brandName={brand.name} size="sm" variant="outline" label="直达" />
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+    <h2 class="text-sm font-bold text-slate-900 mb-3 pb-2 border-b border-slate-100">选购专题与避坑指南</h2>
+    <ul class="space-y-2 text-sm">
+      <li><a href="/" class="text-slate-700 hover:text-teal-700 block">• 优选机场推荐与排行榜（首页）</a></li>
+      <li><a href="/guides/stable-airports/" class="text-slate-700 hover:text-teal-700 block">• 稳定机场判断标准与选购</a></li>
+      <li><a href="/guides/high-speed-airports/" class="text-slate-700 hover:text-teal-700 block">• 高速机场线路与速度分析</a></li>
+      <li><a href="/guides/high-value-airports/" class="text-slate-700 hover:text-teal-700 block">• 高性价比机场单价横评</a></li>
+      <li><a href="/guides/cheap-airports/" class="text-slate-700 hover:text-teal-700 block">• 便宜机场与低预算套餐</a></li>
+      <li><a href="/guides/pay-as-you-go/" class="text-slate-700 hover:text-teal-700 block">• 不限时流量包与备用方案</a></li>
+      <li><a href="/guides/high-traffic-airports/" class="text-slate-700 hover:text-teal-700 block">• 大流量套餐（500GB–2TB）对比</a></li>
+      <li><a href="/guides/billing-cycles/" class="text-slate-700 hover:text-teal-700 block">• 年付与月付实际成本对比</a></li>
+      <li><a href="/guides/beginner-and-devices/" class="text-slate-700 hover:text-teal-700 block">• 新手选购与多设备限制指南</a></li>
+      <li><a href="/guides/use-cases/" class="text-slate-700 hover:text-teal-700 block">• 四大使用场景对应方案</a></li>
+      <li><a href="/warnings/runaway-list/" class="text-rose-700 hover:text-rose-800 font-medium block">• 2025–2026 跑路与预警名单</a></li>
+      <li><a href="/tutorials/official-clients-overview/" class="text-slate-700 hover:text-teal-700 block">• 官方客户端与通用订阅指南</a></li>
+    </ul>
+  </div>
+</aside>

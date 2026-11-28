@@ -1,0 +1,65 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+---
+
+<ArticleLayout
+  title="机场流量倍率、重置周期与折算月价避坑指南 - 优选机场"
+  description="通过真实算例拆解机场 1x/2x 计费倍率、每月重置与全年总流量区别、设备数例外条款及通用订阅审核门槛，帮你算清真实使用成本。"
+  h1="机场计费倍率、流量重置周期与真实月价避坑指南"
+  subtitle="同样标着“20 元 150GB”，实际能用多久可能差出两三倍。下单前花两分钟核对这四个计费口径，能避开 90% 的账单纠纷。"
+  categoryLabel="计费避坑"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '计费与重置避坑', href: '/knowledge/traffic-billing-and-reset/' },
+  ]}
+>
+  <p>
+    在整理首页 <a href="/">机场套餐对比</a> 资料库的过程中，我们发现新手最容易产生落差的往往不是技术名词，而是隐藏在价格表里的四个计费口径。下面结合本站 30 家品牌的真实条款逐一拆解。
+  </p>
+
+  <h2>一、计费倍率（1x 与高倍率节点的真实算账）</h2>
+  <p>
+    所谓计费倍率，是指你实际消耗 1GB 流量时，后台从套餐里扣除多少 GB：
+  </p>
+  <ul>
+    <li><strong>1x（1 倍率）</strong>：下载 1GB 文件就扣 1GB 流量，账面 150GB 就是实打实的 150GB。</li>
+    <li><strong>2x / 3x / 5x 高倍率</strong>：如果在不知情的情况下连上了标注 3x 的冷门或高成本节点，看 10GB 视频会被扣除 30GB 流量，150GB 套餐瞬间缩水成 50GB。</li>
+    <li><strong>核对技巧</strong>：选购时优先关注明确标注全节点 1x 倍率的方案，连接节点前先扫一眼节点名称尾部是否带有 <code>2x</code>、<code>3x</code> 字样。</li>
+  </ul>
+
+  <h2>二、“年付折算月价”与“全年总额度”的双重口径</h2>
+  <p>
+    这是低价套餐最容易引发误解的地方。以本站真实资料为例：
+  </p>
+  <div class="not-prose space-y-2.5 my-5 text-xs">
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 mb-1">类型 A：全年总流量包（不按月刷新）</div>
+      <p class="text-slate-600 leading-relaxed">
+        例如飞V 年付标准轻量版（¥99/年，折算 8.25 元/月，<strong>65GB/年</strong>）、暮光年付轻量版（¥109/年，<strong>70GB/年</strong>）、隐形人星耀风暴（¥109/年，<strong>80GB/年</strong>）、梯子云年度保活（¥89/年，<strong>60GB/年</strong>）。这类套餐适合极低频查资料用户，全年共用总流量。
+      </p>
+    </div>
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 mb-1">类型 B：年付按月刷新（每 30 天重置）</div>
+      <p class="text-slate-600 leading-relaxed">
+        例如飞猫云学生版（¥84/年，<strong>50GB/月</strong>）、微风网络清风档（¥99/年，<strong>60GB/月</strong>）、灵动云穿云（¥99/年，<strong>70GB/月</strong>）、萤火虫/大佬云/闪跃/神行/宇宙云/二猫云（均 ¥96/年，<strong>60GB/月</strong>）。同样花百元左右，全年累计可用 600GB–840GB。
+      </p>
+    </div>
+    <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+      <div class="font-bold text-amber-900 mb-1">类型 C：重置口径未在公开表注明</div>
+      <p class="text-slate-700 leading-relaxed">
+        例如原始资料中灵猫网络、跨界云全部档位及全球云轻量版均标注“重置口径未说明”。遇到此类情况，下单前务必在官网结算页或客服工单处核实清楚，切勿凭猜测默认为按月刷新。
+      </p>
+    </div>
+  </div>
+
+  <h2>三、设备数限制的“一次性流量包例外”</h2>
+  <p>
+    许多机场在总览中标注“不限设备”，但具体到一次性不限时流量包时会有例外条款：例如浪网的小流量包（¥239/180GB）限 1 台设备、标准包（¥569/450GB）适配 2 台设备；隐形人的一次性小/标准/精英包分别标注限 1 / 2 / 3 台设备。多设备用户下单前请对照 <a href="/guides/beginner-and-devices/">多设备限制专题</a>。
+  </p>
+
+  <h2>四、优惠码适用范围与通用订阅门槛</h2>
+  <ul>
+    <li><strong>优惠码并非全系通用</strong>：例如神行加速明确注明年付特惠版（¥96/年）不参与 7 折码 <code>sx0077</code>；宇宙云区分新用户 8 折与老用户 9 折/95 折适用档位；速界 15 元单月试用明确不参与优惠。</li>
+    <li><strong>通用订阅门槛</strong>：多数机场基础档绑定官方客户端，通用订阅（Clash/小火箭）标注需高付费套餐 + 邀请码审核，详情请看 <a href="/tutorials/official-clients-overview/">官方客户端 vs 通用订阅指南</a>。</li>
+  </ul>
+</ArticleLayout>

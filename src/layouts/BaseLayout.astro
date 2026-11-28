@@ -1,0 +1,266 @@
+---
+import '../styles/global.css';
+import { SITE } from '../data/site';
+
+export interface BreadcrumbItem {
+  name: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  noindex = false,
+  publishedTime,
+  modifiedTime = SITE.lastUpdated,
+  breadcrumbs,
+  jsonLd,
+} = Astro.props;
+
+const normalizedPath = canonicalPath.endsWith('/') ? canonicalPath : `${canonicalPath}/`;
+const canonicalUrl = new URL(normalizedPath, SITE.url).toString();
+const ogImageUrl = new URL(SITE.defaultOgImage, SITE.url).toString();
+const currentPath = Astro.url.pathname;
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE.name,
+  url: `${SITE.url}/`,
+  email: SITE.email,
+};
+
+const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbs.map((b, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: b.name,
+        item: new URL(b.href.endsWith('/') ? b.href : `${b.href}/`, SITE.url).toString(),
+      })),
+    }
+  : null;
+
+const extraSchemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+const allSchemas = [orgSchema, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...extraSchemas];
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    )}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS 订阅`} href="/rss.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {allSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+    <!-- Subtle non-blocking intro route line (CSS-only, respects prefers-reduced-motion) -->
+    <div id="intro-bar" class="fixed top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-teal-500 via-sky-500 to-slate-900 z-50 pointer-events-none intro-route-bar" aria-hidden="true"></div>
+
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center gap-2.5 shrink-0 group">
+          <span class="w-8 h-8 rounded-lg bg-slate-900 text-teal-400 flex items-center justify-center font-bold text-sm tracking-tight group-hover:bg-teal-700 group-hover:text-white transition-colors">
+            优
+          </span>
+          <span class="flex flex-col leading-tight">
+            <span class="font-bold text-slate-900 text-base tracking-tight">{SITE.name}</span>
+            <span class="text-[11px] text-slate-500 hidden sm:inline">实用机场推荐与避坑笔记</span>
+          </span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-1" aria-label="主导航">
+          {SITE.nav.map((item) => {
+            const isActive = item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href);
+            return (
+              <a
+                href={item.href}
+                class:list={[
+                  'px-3 py-1.5 rounded-md text-sm font-medium transition-colors',
+                  isActive
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100',
+                ]}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="打开导航菜单"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3">
+        <nav class="flex flex-col gap-1" aria-label="移动端导航">
+          {SITE.nav.map((item) => {
+            const isActive = item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href);
+            return (
+              <a
+                href={item.href}
+                class:list={[
+                  'px-3 py-2 rounded-md text-sm font-medium',
+                  isActive ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100',
+                ]}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+      </div>
+    </header>
+
+    {breadcrumbs && breadcrumbs.length > 0 && (
+      <div class="bg-white border-b border-slate-200/70">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 text-xs text-slate-500 flex flex-wrap items-center gap-1.5">
+          {breadcrumbs.map((b, i) => (
+            <>
+              {i > 0 && <span aria-hidden="true">/</span>}
+              {i === breadcrumbs.length - 1 ? (
+                <span class="text-slate-700 font-medium">{b.name}</span>
+              ) : (
+                <a href={b.href} class="hover:text-teal-700 transition-colors">{b.name}</a>
+              )}
+            </>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <main class="flex-1 w-full">
+      <slot />
+    </main>
+
+    <footer class="mt-16 bg-slate-900 text-slate-300 border-t border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-800">
+          <div class="md:col-span-2">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-7 h-7 rounded bg-teal-600 text-white flex items-center justify-center font-bold text-sm">优</span>
+              <span class="font-bold text-white text-base">{SITE.name}</span>
+            </div>
+            <p class="text-sm text-slate-400 leading-relaxed max-w-md">
+              {SITE.name}（youxuanjichang.blog）是一家专注整理实用机场信息、套餐对比、线路协议知识、官方客户端教程与跑路预警的独立中文博客。所有价格与套餐说明均标注原始口径与信息边界，不编造测速或用户评价。
+            </p>
+            <p class="text-xs text-slate-500 mt-3">
+              商业关系说明：本站 30 家品牌的直达跳转按钮（<code>/go/*</code>）已接入商业推广注册链接（AFF），可能产生推广返佣，但这不影响我们对原始价格口径的如实披露与风险提示。
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-semibold text-white mb-3">核心栏目</h3>
+            <ul class="space-y-2 text-sm text-slate-400">
+              <li><a href="/" class="hover:text-teal-400 transition-colors">优选机场排行榜</a></li>
+              <li><a href="/airports/" class="hover:text-teal-400 transition-colors">全部 30 家机场汇总</a></li>
+              <li><a href="/guides/cheap-airports/" class="hover:text-teal-400 transition-colors">便宜实用梯子指南</a></li>
+              <li><a href="/guides/pay-as-you-go/" class="hover:text-teal-400 transition-colors">不限时流量包整理</a></li>
+              <li><a href="/warnings/runaway-list/" class="hover:text-teal-400 transition-colors">机场跑路预警名单</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-semibold text-white mb-3">博客信息</h3>
+            <ul class="space-y-2 text-sm text-slate-400">
+              <li><a href="/about/" class="hover:text-teal-400 transition-colors">关于与整理方法</a></li>
+              <li><a href="/contact/" class="hover:text-teal-400 transition-colors">联系与纠错反馈</a></li>
+              <li><a href="/privacy/" class="hover:text-teal-400 transition-colors">隐私政策</a></li>
+              <li><a href="/terms/" class="hover:text-teal-400 transition-colors">服务条款与免责声明</a></li>
+              <li><a href="/rss.xml" class="hover:text-teal-400 transition-colors">RSS 订阅</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500">
+          <p>© {new Date().getFullYear()} {SITE.name}（youxuanjichang.blog）· 联系邮箱：{SITE.email}</p>
+          <p>最近整理更新：{SITE.lastUpdated}</p>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        if (btn && menu) {
+          btn.addEventListener('click', () => {
+            const expanded = btn.getAttribute('aria-expanded') === 'true';
+            btn.setAttribute('aria-expanded', String(!expanded));
+            menu.classList.toggle('hidden');
+          });
+        }
+        // Global copy-to-clipboard for coupon buttons
+        document.addEventListener('click', (e) => {
+          const target = e.target.closest('[data-copy-coupon]');
+          if (!target) return;
+          const code = target.getAttribute('data-copy-coupon');
+          if (!code) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(() => {
+              const orig = target.getAttribute('data-orig-label') || target.textContent;
+              target.setAttribute('data-orig-label', orig);
+              target.textContent = '已复制: ' + code;
+              setTimeout(() => { target.textContent = orig; }, 1600);
+            }).catch(() => {});
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

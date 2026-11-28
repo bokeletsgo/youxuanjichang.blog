@@ -1,0 +1,93 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import AffiliateButton from '../../components/AffiliateButton.astro';
+import { getBrandBySlug } from '../../data/brands';
+
+const heavyPlans = [
+  { slug: '1fly', plan: '极致版', price: 95, gb: 1200, note: '每 100GB 约 ¥7.92；另提供 ¥55/月 600GB 尊享版' },
+  { slug: 'wavenet', plan: '浪网 商业', price: 200, gb: 2000, note: '每 100GB 约 ¥10.00；最高 2TB/月，适合团队与高并发' },
+  { slug: 'shenxing', plan: '神行·尊享包', price: 68.88, gb: 666, note: '每 100GB 约 ¥10.34；适合大流量下载与软路由分流' },
+  { slug: 'breezenet', plan: '御风 (Mastery)', price: 125, gb: 1200, note: '每 100GB 约 ¥10.42；另提供 ¥55/月 500GB 破风档' },
+  { slug: 'flyv', plan: '商业方案', price: 190, gb: 1800, note: '每 100GB 约 ¥10.56；另提供 ¥110/月 800GB 高端方案' },
+  { slug: 'invisible', plan: '钻石穹顶', price: 185, gb: 1600, note: '每 100GB 约 ¥11.56；另提供 ¥105/月 750GB 铂金至臻' },
+  { slug: 'laddercloud', plan: '顶阶商业·全球骨干', price: 190, gb: 1600, note: '每 100GB 约 ¥11.88；另提供 ¥110/月 750GB 高阶专线' },
+  { slug: 'twilight-network', plan: '暮光·至尊版', price: 180, gb: 1500, note: '每 100GB 约 ¥12.00；另提供 ¥100/月 700GB 旗舰版' },
+  { slug: 'lingdongyun', plan: '灵动·凌霄', price: 180, gb: 1500, note: '每 100GB 约 ¥12.00；另提供 ¥100/月 700GB 破晓档' },
+  { slug: 'kuajie', plan: '无界 Infinity（月付）', price: 180, gb: 1500, note: '每 100GB 约 ¥12.00；新人/续费均配 8 折码' },
+  { slug: 'globalcloud', plan: 'BGP 商业方案', price: 180, gb: 1500, note: '每 100GB 约 ¥12.00；另提供 ¥100/月 700GB 高端方案' },
+  { slug: 'jiliancloud', plan: '尊享套餐', price: 120.5, gb: 1000, note: '每 100GB 约 ¥12.05；另提供 ¥65.5/月 500GB 旗舰档' },
+  { slug: 'dalaoyun', plan: '御云·高级版', price: 73, gb: 600, note: '每 100GB 约 ¥12.17；每 30 天重置，建议先低档验证' },
+  { slug: 'yuzhou', plan: '寰宇旗舰版', price: 200, gb: 1500, note: '每 100GB 约 ¥13.33；老用户可使用 9 折码 yuzhou' },
+  { slug: 'flashleap', plan: '跃迁 (Warp)', price: 134, gb: 1000, note: '每 100GB 约 ¥13.40；另提供 ¥84/月 600GB 瞬移档' },
+  { slug: 'guangnian', plan: '至尊版', price: 130, gb: 900, note: '每 100GB 约 ¥14.44；全节点 x1 倍率（商家标注）' },
+  { slug: 'flycat', plan: '飞猫·宇宙版', price: 150, gb: 1000, note: '每 100GB 约 ¥15.00；另提供 ¥85/月 600GB 银河版' },
+  { slug: 'firefly', plan: 'Firefly Nova', price: 150, gb: 1000, note: '每 100GB 约 ¥15.00；另提供 ¥85/月 600GB Blaze 档' },
+  { slug: '2mao', plan: '黑猫重度用户版', price: 160, gb: 850, note: '每 100GB 约 ¥18.82；支持季/半年/年付' },
+  { slug: 'sujie', plan: '跃迁版', price: 200, gb: 1000, note: '每 100GB 约 ¥20.00；另提供 ¥99/月 550GB 光速版' },
+];
+---
+
+<ArticleLayout
+  title="大流量机场套餐对比：500GB 至 2TB 重度与团队方案单价横评 - 优选机场"
+  description="专为高频 4K 影音、海外大文件同步、AI 开发与多人工作室整理 500GB 至 2TB/月 大流量机场套餐，逐一核算每 100GB 单价与选购避坑要点。"
+  h1="大流量机场套餐对比：500GB 至 2TB 重度用户怎么选更划算？"
+  subtitle="当月耗流量超过 500GB 时，选错档位每月可能多花近一倍预算。本文把 20 家已确认的高流量顶配档拉到同一标准下对比。"
+  categoryLabel="大流量专题"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '大流量机场对比', href: '/guides/high-traffic-airports/' },
+  ]}
+>
+  <p>
+    普通轻度用户每月 50GB–150GB 已经绰绰有余，但对于每天看 4K YouTube/Netflix、频繁拉取海外 Docker/模型权重、做跨境电商素材同步或家庭多设备并行的重度用户而言，动辄需要 <strong>500GB 到 2TB/月</strong> 的配额。本文专门整理本站资料库中已确认的大流量顶配/高阶月付档位；如需浏览全部 30 家综合排行，请返回首页 <a href="/">机场套餐对比</a>。
+  </p>
+
+  <h2>一、先估算你的真实月流量，避免买大浪费或买小不够</h2>
+  <ul>
+    <li><strong>YouTube / Netflix 4K 视频</strong>：每小时约消耗 6GB–12GB；每天看 2 小时，一个月约需 360GB–720GB。</li>
+    <li><strong>远程办公 + AI 编程 + 偶尔云盘同步</strong>：常规月耗约 150GB–350GB；若高频下载大体积开源模型、视频素材或系统镜像，月耗容易突破 800GB。</li>
+    <li><strong>多设备家庭 / 小微工作室</strong>：3–5 人同时使用且包含高清流媒体与会议，建议直接评估 1TB–2TB 档位，并确认周期套餐不限设备数。</li>
+  </ul>
+
+  <h2>二、500GB 至 2TB 大流量档位单价横评（按每 100GB 原价排序）</h2>
+  <p>
+    以下均严格依据原始资料中的月付原价核算（不计未核实折扣，优惠码适用范围以官网结算页为准）：
+  </p>
+
+  <div class="not-prose space-y-2.5 my-5">
+    <div class="hidden sm:grid sm:grid-cols-12 gap-2 px-4 py-2.5 bg-slate-900 text-slate-100 text-xs font-semibold rounded-t-xl">
+      <div class="col-span-3">品牌与大流量档位</div>
+      <div class="col-span-2">月付原价 / 流量</div>
+      <div class="col-span-5">每 100GB 折算与梯度备注</div>
+      <div class="col-span-2 text-right">操作</div>
+    </div>
+    {heavyPlans.map((row) => {
+      const b = getBrandBySlug(row.slug);
+      if (!b) return null;
+      return (
+        <div class="p-3.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-start sm:items-center text-xs">
+          <div class="sm:col-span-3">
+            <div class="font-bold text-slate-900 text-sm sm:text-xs">
+              #{b.rank} <a href={`/airports/${b.slug}/`} class="hover:text-teal-700">{b.name}</a>
+            </div>
+            <div class="text-slate-500">{row.plan}</div>
+          </div>
+          <div class="sm:col-span-2 font-bold text-teal-800">
+            ¥{row.price}/月 · {row.gb >= 1000 ? `${(row.gb / 1000).toFixed(row.gb % 1000 === 0 ? 0 : 1)}TB` : `${row.gb}GB`}
+          </div>
+          <div class="sm:col-span-5 text-slate-600 leading-relaxed">{row.note}</div>
+          <div class="sm:col-span-2 flex sm:justify-end">
+            <AffiliateButton slug={b.slug} brandName={b.name} size="sm" variant="outline" label="直达" />
+          </div>
+        </div>
+      );
+    })}
+  </div>
+
+  <h2>三、重度大流量用户最容易踩的 3 个坑</h2>
+  <ol>
+    <li><strong>高倍率节点会让 1TB 瞬间缩水</strong>：大流量用户最忌讳在不知情的情况下连接 2x/3x 倍率节点，下单前务必确认主力地区节点是否为 1x 计费倍率。</li>
+    <li><strong>大额套餐更要坚持按月续费</strong>：¥150–¥200/月 的商业大流量档如果直接买年付，一次投入高达 ¥1800–¥2000，一旦遭遇服务商异常或跑路，损失远大于普通档位。</li>
+    <li><strong>软路由与通用订阅审核</strong>：如果你准备把大流量套餐部署在 OpenWrt 软路由供全屋或工作室共享，请先确认目标高付费套餐的通用订阅审核流程（详见 <a href="/tutorials/official-clients-overview/">官方客户端与通用订阅指南</a>）。</li>
+  </ol>
+</ArticleLayout>

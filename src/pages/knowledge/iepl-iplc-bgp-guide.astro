@@ -1,0 +1,58 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+---
+
+<ArticleLayout
+  title="IPLC、IEPL 专线机场选购与 BGP 中转线路原理解析 - 优选机场"
+  description="深入解析直连、BGP 中转、IPLC 与 IEPL 专线机场的工作原理、带宽成本、晚高峰表现差异与落地 IP 关系，教你识破假专线宣传。"
+  h1="IPLC / IEPL 专线与 BGP 中转有什么区别？机场线路原理解析与选购指南"
+  subtitle="选机场时几乎到处都能看到“全 IEPL 专线”“IPLC 过境”“BGP 多线调度”。搞懂它们的数据路径和成本逻辑，才能识破宣传水分。"
+  categoryLabel="线路解析"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: 'IPLC/IEPL 线路解析', href: '/knowledge/iepl-iplc-bgp-guide/' },
+  ]}
+>
+  <p>
+    浏览首页的 <a href="/">高速机场推荐</a> 或各品牌套餐介绍时，“IEPL”“IPLC”“BGP 中转”是最常出现的专业术语。很多人以为只要带有“专线”二字就一定快如闪电，其实这些词描述的是<strong>数据包从你家宽带到海外目标服务器的物理传输路径</strong>，不同路径在成本、延迟与晚高峰抗压能力上存在本质区别。
+  </p>
+
+  <h2>一、四种常见机场线路架构的底层路径对比</h2>
+  <div class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <h3 class="font-bold text-slate-900 text-base mb-1">1. 普通公网直连</h3>
+      <p class="text-xs text-slate-600 leading-relaxed mb-2">路径：本地宽带 → 运营商国际公共出口 → 海外服务器。</p>
+      <p class="text-xs text-slate-500 leading-relaxed">成本最低，但晚高峰（20:00–23:00）公共国际出口拥堵严重，极易高延迟、丢包，且海外服务器 IP 直接暴露在公网下易受阻断。</p>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <h3 class="font-bold text-slate-900 text-base mb-1">2. BGP 多线中转</h3>
+      <p class="text-xs text-slate-600 leading-relaxed mb-2">路径：本地宽带 → 国内 BGP 中转机房 → 海外落地服务器。</p>
+      <p class="text-xs text-slate-500 leading-relaxed">通过国内具备电信/联通/移动三网优化的入口机房转发，显著减少跨网绕行，性价比高；但中转到海外的跨境段若仍走公网，特殊时段波动仍高于专线。</p>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <h3 class="font-bold text-slate-900 text-base mb-1">3. IPLC 国际私有专线</h3>
+      <p class="text-xs text-slate-600 leading-relaxed mb-2">路径：国内入口 → 点对点私有专线（如深港/沪日） → 海外落地。</p>
+      <p class="text-xs text-slate-500 leading-relaxed">全称 International Private Leased Circuit，过境不经过公共国际互联网拥堵出口，晚高峰丢包率低、延迟稳定，带宽采购成本显著高于普通中转。</p>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <h3 class="font-bold text-slate-900 text-base mb-1">4. IEPL 以太网专线</h3>
+      <p class="text-xs text-slate-600 leading-relaxed mb-2">路径：国内 BGP 多线入口 → 以太网私有专线 → 海外机房互联。</p>
+      <p class="text-xs text-slate-500 leading-relaxed">全称 International Ethernet Private Line，在现代数据中心互联中扩容与多线调度更灵活。市面上常见的“BGP 入口 + IEPL 过境”兼顾了三网接入友好与跨境低抖动。</p>
+    </div>
+  </div>
+
+  <h2>二、选购 IPLC / IEPL 专线机场时，三个必须懂的现实规律</h2>
+  <ol>
+    <li><strong>价格逻辑校验：从成本结构看极低价难以覆盖真专线</strong>。专线按 Mbps 计费且上游成本较高，市面上理性定价的专线机场月付入门通常落在 <strong>¥18–¥30/月（100GB–200GB）</strong> 区间。若遇到几元一年且宣称全 IEPL 专线无限流量，需高度警惕超售或宣传掺水。</li>
+    <li><strong>入口城市与本地路由匹配</strong>：理论上，国内入口机房离本地越近、路由跳数越少，基础延迟通常越低（如华南就近深港/广港、华东就近沪日等），但具体表现仍受本地运营商策略与时段影响。因此本站始终提醒：无论资料中标注的是 IEPL 还是 IPLC，都应先买单月档在自家宽带实测。</li>
+    <li><strong>“专线”不等于“流媒体/AI 永久解锁”</strong>：专线只负责把数据稳定快速地送到香港、日本或新加坡的海外机房；你最终访问 Netflix、Disney+、ChatGPT、Claude 或 TikTok 是否被拦截，取决于末端<strong>落地 IP 的纯净度与 DNS 解锁策略</strong>。</li>
+  </ol>
+
+  <h2>三、本站资料库中的专线架构分布参考</h2>
+  <p>
+    在本站收录的 30 家品牌公开资料中，标注采用 IEPL/IPLC 专线或 BGP+专线架构的品牌占绝大多数（例如飞V、暮光加速、飞猫云、微风网络、隐形人、灵动云、梯子云、萤火虫、闪跃、全球云、宇宙云、一翻云、速界等均在公开说明中提及对应专线方案）。由于商家宣传不等于实测承诺，我们建议你结合 <a href="/guides/high-speed-airports/">高速机场速度影响因素分析</a> 与 <a href="/guides/stable-airports/">稳定机场 7 天自测方法</a>，用 ¥15–¥25 单月小档亲自验证后再决定是否长期续费。
+  </p>
+  <p>
+    延伸阅读：<a href="/knowledge/proxy-protocols-guide/">Shadowsocks、VLESS、Trojan 与 Hysteria 2 协议对比</a>。
+  </p>
+</ArticleLayout>

@@ -1,0 +1,36 @@
+---
+import ArticleLayout from '../layouts/ArticleLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<ArticleLayout
+  title="联系优选机场：信息纠错、跑路线索投稿与反馈 - 优选机场"
+  description="通过官方邮箱 jichangJL@proton.me 联系优选机场，提交套餐价格纠错、优惠码失效反馈或跑路机场线索。"
+  h1="联系我们与信息纠错反馈"
+  subtitle="如果你发现本站整理的套餐价格已调整、优惠码失效，或有新的机场跑路预警线索，欢迎随时来信告知。"
+  categoryLabel="联系反馈"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '联系我们', href: '/contact/' },
+  ]}
+>
+  <div class="not-prose bg-slate-50 border border-slate-200 rounded-xl p-5 my-5">
+    <div class="text-xs text-slate-500 mb-1">官方联系邮箱</div>
+    <div class="text-lg font-bold text-slate-900 font-mono">{SITE.email}</div>
+    <p class="text-xs text-slate-500 mt-2">
+      建议使用常用邮箱发送具体说明，我们会在核实相关公开信息后及时更新页面。
+    </p>
+  </div>
+
+  <h2>常见反馈类型</h2>
+  <ul>
+    <li><strong>套餐价格或重置规则变动</strong>：请注明品牌名称、具体套餐名称及官网最新截图或说明文字。</li>
+    <li><strong>优惠码失效或新增条件</strong>：请告知失效优惠码及结算页提示信息。</li>
+    <li><strong>机场跑路或失联预警投稿</strong>：请尽量附带异常时间、官网状态或社群公告情况，便于我们在 <a href="/warnings/runaway-list/">跑路与预警名单</a> 中核实更新。</li>
+    <li><strong>内容建议</strong>：如果你希望补充某款官方客户端或网络协议的教程，也欢迎来信告诉我们。</li>
+  </ul>
+
+  <p>
+    返回 <a href="/">首页</a> 查看全部对比，或阅读 <a href="/about/">关于优选机场</a> 了解本站整理原则。
+  </p>
+</ArticleLayout>

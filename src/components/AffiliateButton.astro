@@ -1,0 +1,56 @@
+---
+import { getAffiliateTarget } from '../data/affiliates';
+
+interface Props {
+  slug: string;
+  brandName: string;
+  size?: 'sm' | 'md';
+  variant?: 'primary' | 'outline';
+  label?: string;
+}
+
+const {
+  slug,
+  brandName,
+  size = 'md',
+  variant = 'primary',
+  label = '前往注册',
+} = Astro.props;
+
+const targetUrl = getAffiliateTarget(slug);
+const sizeClass = size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm';
+const variantClass =
+  variant === 'primary'
+    ? 'bg-teal-700 hover:bg-teal-800 text-white'
+    : 'border border-slate-300 hover:border-teal-600 text-slate-700 hover:text-teal-700 bg-white';
+---
+
+{targetUrl ? (
+  <a
+    href={`/go/${slug}/`}
+    rel="nofollow sponsored noopener noreferrer"
+    target="_blank"
+    class:list={[
+      'inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors whitespace-nowrap',
+      sizeClass,
+      variantClass,
+    ]}
+    aria-label={`前往 ${brandName} 推广注册页（含 AFF 返佣）`}
+  >
+    <span>{label}</span>
+    <span aria-hidden="true">↗</span>
+  </a>
+) : (
+  <span
+    class:list={[
+      'inline-flex items-center justify-center gap-1 rounded-lg font-medium whitespace-nowrap cursor-not-allowed select-none',
+      sizeClass,
+      variant === 'primary'
+        ? 'bg-slate-200 text-slate-600'
+        : 'border border-slate-200 bg-slate-50 text-slate-500',
+    ]}
+    title={`${brandName} 官方直达入口将在统一核验后开放`}
+  >
+    <span>官网入口整理中</span>
+  </span>
+)}
