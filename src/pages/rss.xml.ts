@@ -60,6 +60,30 @@ export function GET(context: APIContext) {
       pubDate: new Date(SITE.lastUpdated),
     },
     {
+      title: '科学上网机场是什么？零基础入门知识与核心概念详解｜优选机场知识库',
+      link: '/knowledge/what-is-airport/',
+      description: '零基础讲清什么是机场、节点、订阅链接、客户端与智能分流等基础概念。',
+      pubDate: new Date(SITE.lastUpdated),
+    },
+    {
+      title: '机场和 VPN 有什么区别？原理、速度、价格对比与新手选择建议｜优选机场知识库',
+      link: '/knowledge/airport-vs-vpn/',
+      description: '从协议、智能分流、线路架构与计费门槛六维对比机场与传统 VPN。',
+      pubDate: new Date(SITE.lastUpdated),
+    },
+    {
+      title: '什么是机场节点？常见节点类型、倍率标识与地区选择方法｜优选机场知识库',
+      link: '/knowledge/what-is-airport-node/',
+      description: '读懂直连/中转/专线节点与倍率标签，按用途选择合适地区节点。',
+      pubDate: new Date(SITE.lastUpdated),
+    },
+    {
+      title: '从购买机场到成功连接的完整使用教程：新手 5 步上手导航｜优选机场知识库',
+      link: '/tutorials/airport-beginner-workflow/',
+      description: '串联选购、各平台客户端教程、规则分流验证与排错的完整新手流程导航。',
+      pubDate: new Date(SITE.lastUpdated),
+    },
+    {
       title: 'Shadowrocket（小火箭）使用教程：iOS 订阅导入、分流规则与排错指南｜优选机场知识库',
       link: '/tutorials/shadowrocket-guide/',
       description: 'Shadowrocket 安全下载红线、通用订阅导入、全局路由模式与 AI 分流设置。',

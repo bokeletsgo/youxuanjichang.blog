@@ -1,0 +1,118 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../../components/KnowledgeSystemNav.astro';
+
+const FAQS = [
+  {
+    q: '从操作难度上看，机场是不是比传统 VPN 复杂很多？',
+    a: '早期的确需要手动配置 Clash 或小火箭，但如今绝大多数机场都提供官方自研客户端，下载后直接用邮箱和密码登录即可一键连接，上手难度已经与传统 VPN 非常接近。',
+  },
+  {
+    q: '为什么很多人说国际知名商业 VPN 在中国大陆经常连不上？',
+    a: '传统海外商业 VPN 的核心市场是欧美隐私保护与跨区看剧，协议特征相对固定，且大多没有针对中国大陆晚高峰网络环境部署国内 BGP 入口或 IPLC/IEPL 跨境专线，因此在大陆网络环境下较容易出现连接困难或高延迟。',
+  },
+  {
+    q: '机场和 VPN 哪个更便宜？',
+    a: '通常机场的入门门槛更低。海外知名商业 VPN 往往按美元计费且需要一次购买 1–2 年套餐才便宜（折合每月 ¥20–¥80 不等）；而机场常见月付 ¥15–¥25 起步，还有百元内年付小包与一次性不限时流量包，试错成本更低。',
+  },
+  {
+    q: '我只需要临时出国前查一下资料，选哪种更合适？',
+    a: '如果只是低频查资料或短期应急，按月付费的小档机场或一次性不限时流量包，在付费周期灵活性上往往比长周期订阅的传统商业 VPN 更具优势。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<ArticleLayout
+  title="机场和 VPN 有什么区别？原理、速度、价格对比与新手选择建议｜优选机场知识库"
+  description="系统对比科学上网机场与传统 VPN 在传输协议、智能分流、线路架构、价格周期与适用场景上的核心区别，帮助新手做出清晰选择。"
+  h1="机场和 VPN 有什么区别？新手如何选择"
+  subtitle="很多新手以为“机场”和“VPN”只是叫法不同，实际上两者在分流方式、协议生态、线路架构和收费模式上都有本质差异。"
+  categoryLabel="优选机场知识库 · 零基础入门"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+    { name: '机场和VPN有什么区别', href: '/knowledge/airport-vs-vpn/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <div class="not-prose p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 leading-relaxed mb-6">
+    <strong class="text-teal-900">系列归属：</strong>本文属于<strong>《优选机场知识库·零基础入门》</strong>专题，系统对比机场与传统 VPN 的核心差异，帮助新手选对工具路线。
+  </div>
+
+  <p>
+    刚开始了解跨境网络工具时，不少人都会先搜“VPN”，随后又在各类 <a href="/">机场推荐</a> 页面里频繁看到“机场”这个词。虽然它们都能让你访问海外网站，但在协议生态、分流方式与适用场景上存在明显差异。如果你还不清楚机场的基本概念，也可以先参考 <a href="/knowledge/what-is-airport/">科学上网机场是什么</a>。
+  </p>
+
+  <h2>一、机场与传统 VPN 的六大核心维度对比</h2>
+  <div class="not-prose space-y-2.5 my-5 text-xs">
+    <div class="hidden sm:grid sm:grid-cols-12 gap-2 px-4 py-2.5 bg-slate-900 text-slate-100 font-semibold rounded-t-xl">
+      <div class="col-span-2">对比维度</div>
+      <div class="col-span-5">科学上网机场</div>
+      <div class="col-span-5">传统商业 VPN</div>
+    </div>
+    <div class="p-3.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2">
+      <div class="sm:col-span-2 font-bold text-slate-900">核心协议</div>
+      <div class="sm:col-span-5 text-slate-600">Shadowsocks、Trojan、VLESS、Hysteria 2 等轻量代理协议，适配复杂网络环境。</div>
+      <div class="sm:col-span-5 text-slate-600">OpenVPN、WireGuard、IPSec/IKEv2 等传统隧道协议，偏重端到端加密。</div>
+    </div>
+    <div class="p-3.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2">
+      <div class="sm:col-span-2 font-bold text-slate-900">分流机制</div>
+      <div class="sm:col-span-5 text-slate-600">原生支持精细<strong>智能分流</strong>：国内网站直连、海外走节点，还可单独为 ChatGPT/Claude 指定地区。</div>
+      <div class="sm:col-span-5 text-slate-600">多数默认全局接管流量，常导致国内 App、网银或视频网站变慢，分流自定义能力有限。</div>
+    </div>
+    <div class="p-3.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2">
+      <div class="sm:col-span-2 font-bold text-slate-900">线路架构</div>
+      <div class="sm:col-span-5 text-slate-600">常见国内 BGP 多线中转或 IPLC / IEPL 私有专线，针对中国大陆跨国路由优化。</div>
+      <div class="sm:col-span-5 text-slate-600">以海外公网直连服务器为主，通常无中国大陆入口优化，晚高峰易受公网拥堵影响。</div>
+    </div>
+    <div class="p-3.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2">
+      <div class="sm:col-span-2 font-bold text-slate-900">计费与门槛</div>
+      <div class="sm:col-span-5 text-slate-600">按流量分档，支持人民币月付（常见 ¥15–¥30）、季付、百元内年付小包及不限时流量包。</div>
+      <div class="sm:col-span-5 text-slate-600">多按时间不限流量计费，通常需海外信用卡/PayPal 支付，且常要求一次买 1–2 年才划算。</div>
+    </div>
+    <div class="p-3.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2">
+      <div class="sm:col-span-2 font-bold text-slate-900">客户端生态</div>
+      <div class="sm:col-span-5 text-slate-600">提供官方一键客户端，高付费档还支持 Clash Verge Rev、Mihomo、Shadowrocket 等通用软件。</div>
+      <div class="sm:col-span-5 text-slate-600">必须使用该品牌自有 App，换一家服务就得换一套软件，无法聚合多家节点主备切换。</div>
+    </div>
+    <div class="p-3.5 sm:px-4 sm:py-3 rounded-xl sm:rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2">
+      <div class="sm:col-span-2 font-bold text-slate-900">主要风险点</div>
+      <div class="sm:col-span-5 text-slate-600">中小服务商流动性高、存在停服或跑路风险，因此强调“优先月付、做好主备容灾”。</div>
+      <div class="sm:col-span-5 text-slate-600">老牌海外公司不易跑路，但在中国大陆地区长期不可用或退款不便的风险较高。</div>
+    </div>
+  </div>
+
+  <h2>二、新手到底应该选机场还是传统 VPN？</h2>
+  <ul>
+    <li><strong>中国大陆日常上网、查资料、办公、用 AI 工具</strong>：这类场景更适合优先考虑<strong>机场</strong>，智能分流可减少对国内网站速度的影响，月付试错门槛相对较低，多地区节点切换也更灵活。</li>
+    <li><strong>身处海外，仅需公共 Wi-Fi 加密或跨区解锁当地流媒体</strong>：传统国际商业 VPN 在海外本地网络下连接通常更顺畅，且大厂隐私审计机制相对完善，更契合海外常驻场景。</li>
+    <li><strong>企业内网远程接入（公司内网资源）</strong>：应使用公司 IT 部门指定的标准企业 VPN，不要与个人代理工具混淆或同时开启，以免引发路由冲突。</li>
+  </ul>
+
+  <h2>三、决定选机场后，新手的稳妥起步方式</h2>
+  <p>
+    如果你确认机场更符合自己的需求，建议遵循三条简单原则：<strong>先用月付小档在自家宽带验证晚高峰表现</strong>、<strong>优先通过官方客户端快速上手</strong>、<strong>不把大额预算押在多年付上</strong>。接下来可以继续阅读 <a href="/knowledge/what-is-airport-node/">什么是机场节点与选择方法</a>，或直接按 <a href="/tutorials/airport-beginner-workflow/">从购买机场到成功连接的完整使用教程</a> 开始操作。
+  </p>
+
+  <h2>常见问题解答（FAQ）</h2>
+  <div class="not-prose space-y-3 my-4">
+    {FAQS.map((item) => (
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">{item.q}</h3>
+        <p class="text-slate-600 leading-relaxed">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <KnowledgeSystemNav currentPath="/knowledge/airport-vs-vpn/" />
+</ArticleLayout>

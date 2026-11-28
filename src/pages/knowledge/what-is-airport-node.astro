@@ -1,0 +1,108 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../../components/KnowledgeSystemNav.astro';
+
+const FAQS = [
+  {
+    q: '节点名称后面的 0.5x、1x、2x、3x 是什么意思？',
+    a: '这是流量计费倍率。1x 表示用 1GB 扣 1GB；2x 表示用 1GB 扣 2GB 套餐流量；0.5x 表示用 1GB 只扣 0.5GB。日常使用建议优先选择 1x 倍率节点，避免误连高倍率节点导致流量快速耗尽。',
+  },
+  {
+    q: '节点列表里香港延迟最低，为什么打开 ChatGPT 或 Claude 却报错？',
+    a: '节点延迟只代表物理距离近、握手快，不代表目标平台支持该地区。OpenAI（ChatGPT）、Anthropic（Claude）与 Google Gemini 均限制中国香港 IP，访问这些 AI 工具必须切换至日本、新加坡、台湾或美国节点。',
+  },
+  {
+    q: '标注“原生 IP”或“家宽 IP”的节点和普通机房节点有什么区别？',
+    a: '普通节点多使用数据中心（IDC）共享 IP，适合日常网页、下载与开发；原生 IP / 住宅家宽 IP 在地区归属库与平台风控评分上通常更接近当地真实家庭宽带，常用于流媒体跨区解锁、TikTok 运营或高风控业务。',
+  },
+  {
+    q: '客户端里自动测速（自动选择）好用吗？',
+    a: '日常浏览网页时自动选择很省心，但如果你需要稳定使用 AI 工具或登录对 IP 变动敏感的账号，建议手动固定某一个支持地区的节点，避免自动测速在多国之间频繁跳动或切回香港节点。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<ArticleLayout
+  title="什么是机场节点？常见节点类型、倍率标识与地区选择方法｜优选机场知识库"
+  description="通俗讲解什么是机场节点、如何看懂节点名称中的地区/专线/倍率标识，并按日常浏览、AI工具、4K追剧与跨区业务给出清晰的节点选择方法。"
+  h1="什么是机场节点？常见节点类型与选择方法"
+  subtitle="打开客户端看到几十上百条节点名称，到底该连香港、日本还是美国？看懂节点命名规律与底层类型，就能快速选出适合自己的地区与线路。"
+  categoryLabel="优选机场知识库 · 节点与线路基础"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+    { name: '什么是机场节点', href: '/knowledge/what-is-airport-node/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <div class="not-prose p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 leading-relaxed mb-6">
+    <strong class="text-teal-900">系列归属：</strong>本文属于<strong>《优选机场知识库·零基础入门》</strong>专题，帮你读懂机场节点名称、常见节点类型与按用途挑选节点的方法。
+  </div>
+
+  <p>
+    当你参考 <a href="/">机场推荐</a> 买好套餐并登录客户端后，屏幕上通常会出现几十个甚至上百个以国家或城市命名的选项，比如 <code>香港 IEPL 01 [1x]</code>、<code>日本 东京 03 [AI]</code>、<code>美国 洛杉矶 BGP</code>。这些选项就是所谓的<strong>机场节点</strong>。
+  </p>
+
+  <h2>一、什么是机场节点？</h2>
+  <p>
+    机场节点本质上是服务商部署在海外（或由国内中转/专线对接海外）的一台代理出口服务器。你在客户端里切换不同节点，就相当于改变了自己访问海外互联网时的<strong>“物理中转路径”</strong>和<strong>“对外显示的出口地区 IP”</strong>。
+  </p>
+
+  <h2>二、按底层线路划分：三类常见机场节点</h2>
+  <div class="not-prose grid grid-cols-1 sm:grid-cols-3 gap-3 my-5 text-xs">
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 text-sm mb-1.5">1. 公网直连节点</div>
+      <p class="text-slate-600 leading-relaxed">本地宽带直接连海外服务器。成本最低，适合极低预算轻度访问，晚高峰容易受国际出口拥堵影响。</p>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 text-sm mb-1.5">2. BGP 中转节点</div>
+      <p class="text-slate-600 leading-relaxed">先连国内多线机房再转发海外。能改善电信/联通/移动跨网绕行，是高性价比档位的常见主力配置。</p>
+    </div>
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+      <div class="font-bold text-slate-900 text-sm mb-1.5">3. IPLC / IEPL 专线节点</div>
+      <p class="text-slate-600 leading-relaxed">跨境段走私有通道，理论上避开公共国际出口拥堵，适合晚高峰办公、开发与低延迟需求（详见 <a href="/knowledge/iepl-iplc-bgp-guide/" class="text-teal-700 underline">专线原理解析</a>）。</p>
+    </div>
+  </div>
+
+  <h2>三、如何看懂节点名称里的常见标签？</h2>
+  <ul>
+    <li><strong>地区标签（香港 / 台湾 / 日本 / 新加坡 / 美国 / 英国）</strong>：代表出口 IP 所在国家或地区，决定你能访问哪些地区限定服务。</li>
+    <li><strong>倍率标签（<code>1x</code> / <code>1.5x</code> / <code>2x</code> / <code>0.5x</code>）</strong>：代表流量扣除系数。<code>1x</code> 最透明，<code>2x</code> 代表用 1GB 扣 2GB 流量（详见 <a href="/knowledge/traffic-billing-and-reset/">计费倍率避坑指南</a>）。</li>
+    <li><strong>用途标签（<code>原生</code> / <code>家宽</code> / <code>流媒体</code> / <code>AI</code> / <code>游戏</code>）</strong>：服务商用来提示该节点针对特定用途做了落地 IP 优化（实际可用性仍需在本地验证）。</li>
+  </ul>
+
+  <h2>四、按实际使用场景选择节点的实用方法</h2>
+  <ol>
+    <li><strong>日常查资料、刷网页、访问 GitHub 与 YouTube</strong>：优先选择物理距离近、延迟通常较低的<strong>香港、台湾、日本或新加坡</strong> 1x 节点。</li>
+    <li><strong>使用 ChatGPT、Claude、Google Gemini 等 AI 工具</strong>：<strong>避开香港节点</strong>，优先手动固定在<strong>日本、新加坡、台湾或美国</strong>节点，并尽量避免短时间频繁跨国切换（详见 <a href="/knowledge/chatgpt-access-guide/">ChatGPT 联网排查</a> 与 <a href="/knowledge/claude-access-guide/">Claude 联网指南</a>）。</li>
+    <li><strong>观看 Netflix、Disney+ 等地区流媒体</strong>：按想看的片库选择对应地区（如港区/台区中文字幕丰富、日区动漫全、美区原版剧集多），优先选标注流媒体解锁的节点。</li>
+    <li><strong>跨国电商、TikTok 运营或高风控账号</strong>：优先选择与目标业务地区一致的独立原生 IP 或家宽定制节点，避免多人共享脏 IP 带来连带风险。</li>
+  </ol>
+
+  <h2>五、连接前的小习惯</h2>
+  <p>
+    拿到新节点后，先用客户端内置测速筛选出 2–3 条延迟较低的常用地区节点备用；如果某条节点临时维护超时，直接切换同地区其他编号节点即可。完整的新手上手操作步骤，请继续阅读 <a href="/tutorials/airport-beginner-workflow/">从购买机场到成功连接的完整使用教程</a>。
+  </p>
+
+  <h2>常见问题解答（FAQ）</h2>
+  <div class="not-prose space-y-3 my-4">
+    {FAQS.map((item) => (
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">{item.q}</h3>
+        <p class="text-slate-600 leading-relaxed">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <KnowledgeSystemNav currentPath="/knowledge/what-is-airport-node/" />
+</ArticleLayout>

@@ -1,0 +1,106 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../../components/KnowledgeSystemNav.astro';
+
+const FAQS = [
+  {
+    q: '“科学上网机场”这个叫法是怎么来的？',
+    a: '早期主流代理工具 Shadowsocks 的软件图标是一架纸飞机，提供大量代理服务器节点的服务商被形象地称为“机场”，而一个个具体的海外服务器线路则被称为“节点”或“航班”。',
+  },
+  {
+    q: '购买机场后，是不是不用装任何软件就能直接访问海外网站？',
+    a: '不是。机场提供的是后台账号、节点线路和订阅地址，你需要配合服务商提供的官方客户端，或第三方通用客户端（如 Clash Verge Rev、Mihomo、Shadowrocket）才能在手机和电脑上建立代理连接。',
+  },
+  {
+    q: '机场的“订阅链接”是什么？为什么不能随便发给别人？',
+    a: '订阅链接是一段包含你个人账号凭证和全部节点列表的 URL。客户端通过它自动同步最新服务器地址；一旦泄露给他人，不仅会被盗用套餐流量，还可能触发服务商的风控封禁。',
+  },
+  {
+    q: '新手第一次接触机场，最应该先看哪几个参数？',
+    a: '优先看四项：最低月付价格（先短周期试错）、流量重置周期（按月刷新还是全年总额）、客户端使用方式（官方客户端还是通用订阅），以及设备连接数限制。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<ArticleLayout
+  title="科学上网机场是什么？零基础入门知识与核心概念详解｜优选机场知识库"
+  description="面向零基础用户的科学上网机场入门科普：用通俗语言讲清什么是机场、节点、订阅链接、客户端与计费规则，帮助新手快速建立完整认知。"
+  h1="科学上网机场是什么？零基础入门知识"
+  subtitle="第一次听说“机场”“节点”“订阅”“倍率”却一头雾水？这篇零基础入门指南用最直观的方式帮你把核心概念一次理清。"
+  categoryLabel="优选机场知识库 · 零基础入门"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+    { name: '科学上网机场是什么', href: '/knowledge/what-is-airport/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <div class="not-prose p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 leading-relaxed mb-6">
+    <strong class="text-teal-900">系列归属：</strong>本文属于<strong>《优选机场知识库·零基础入门》</strong>专题，帮助新手从零理解机场概念、机场与 VPN 差异、节点选择与完整上手流程。
+  </div>
+
+  <p>
+    许多第一次需要查阅海外学术资料、访问 GitHub 或使用 ChatGPT / Claude 的用户，在搜索 <a href="/">机场推荐</a> 时，都会对“机场”这个词感到陌生。简单来说，<strong>科学上网机场就是提供多地区海外代理服务器节点的网络服务商</strong>，与航空业毫无关系。
+  </p>
+
+  <h2>一、为什么叫“机场”？四个最基础的行业名词</h2>
+  <p>
+    搞懂下面四个高频词，你就能看懂市面上绝大多数机场介绍页面：
+  </p>
+  <ol>
+    <li><strong>机场（代理服务商）</strong>：负责租用国内中转入口、跨境专线与海外服务器，并维护节点在线和账单系统的服务提供商。</li>
+    <li><strong>节点（代理服务器）</strong>：部署在香港、日本、新加坡、台湾、美国、欧洲等地的具体服务器入口。你在客户端里选择某个地区节点，访问海外网站时流量就会从该地区出口发出（详见 <a href="/knowledge/what-is-airport-node/">什么是机场节点与选择方法</a>）。</li>
+    <li><strong>客户端（代理软件）</strong>：安装在手机或电脑上的工具软件。机场本身不等于软件，你需要通过服务商的官方客户端，或 Clash Verge Rev、Mihomo、Shadowrocket 等第三方通用客户端来连接节点。</li>
+    <li><strong>订阅（Subscription）</strong>：服务商为你生成的一条专属配置链接（或官方客户端内的账号配置），客户端只需刷新订阅，就能自动同步全部最新节点，无需手动逐条输入 IP 和密码。</li>
+  </ol>
+
+  <h2>二、机场是如何帮你访问海外网络的？</h2>
+  <p>
+    日常上网时，你的设备直接向目标网站发出请求；开启机场代理并启用<strong>“规则分流（智能分流）”</strong>后，客户端会自动判断目的地：
+  </p>
+  <ul>
+    <li><strong>访问国内网站（微信、网银、B站、国内网盘）</strong>：直接走你家宽带本地直连，不影响国内网速，也不消耗机场套餐流量。</li>
+    <li><strong>访问海外网站（Google、YouTube、GitHub、ChatGPT、Netflix）</strong>：流量先经客户端加密，发送到你选中的海外节点，再由节点代为请求目标网站并把结果加密传回你的设备。</li>
+  </ul>
+
+  <h2>三、机场常见的主要用途</h2>
+  <ul>
+    <li><strong>学术与技术检索</strong>：访问 Google Scholar、arXiv、GitHub、Stack Overflow 及各类海外官方文档。</li>
+    <li><strong>跨境办公与 AI 工具</strong>：稳定使用 ChatGPT、Claude、Google Gemini、Notion、Slack、Figma 及跨国视频会议。</li>
+    <li><strong>海外影音与社媒</strong>：观看 YouTube、Netflix、Disney+ 或浏览 X（Twitter）、Instagram 等海外社交平台。</li>
+  </ul>
+
+  <h2>四、新手认识机场时最容易混淆的三个概念</h2>
+  <ol>
+    <li><strong>机场 ≠ 传统 VPN</strong>：两者在底层协议、分流灵活性与速度架构上有明显差异，具体对比可阅读 <a href="/knowledge/airport-vs-vpn/">机场和 VPN 有什么区别</a>。</li>
+    <li><strong>套餐流量 ≠ 无限流量</strong>：绝大多数正规机场按流量计费（如 100GB/月、200GB/月或 100GB 不限时），且要注意区分“每月自动刷新”与“全年总额度”以及节点计费倍率。</li>
+    <li><strong>折算月价 ≠ 可以按月买</strong>：部分低价年付套餐会标示折算后的月均价格，实际需要一次性支付全年费用，下单前务必看清付款周期。</li>
+  </ol>
+
+  <h2>五、下一步学习路径</h2>
+  <p>
+    了解完机场的基本概念后，如果你正在犹豫该选机场还是传统 VPN，可以接着看 <a href="/knowledge/airport-vs-vpn/">机场和 VPN 的区别</a>；如果已经准备入手，可以直接按照 <a href="/tutorials/airport-beginner-workflow/">从购买机场到成功连接的完整使用教程</a> 一步步完成配置，或回到 <a href="/knowledge/">优选机场知识库</a> 查阅更多专题。
+  </p>
+
+  <h2>常见问题解答（FAQ）</h2>
+  <div class="not-prose space-y-3 my-4">
+    {FAQS.map((item) => (
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">{item.q}</h3>
+        <p class="text-slate-600 leading-relaxed">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <KnowledgeSystemNav currentPath="/knowledge/what-is-airport/" />
+</ArticleLayout>

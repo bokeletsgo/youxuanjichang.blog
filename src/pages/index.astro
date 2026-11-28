@@ -17,6 +17,18 @@ const recentConfirmed = RUNAWAY_GROUPS[1].items.slice(0, 6);
 
 const HOME_FAQS = [
   {
+    q: '什么是科学上网机场？',
+    a: '“机场”是中文网络社区对网络代理节点服务商的俗称（源于早期 Shadowsocks 客户端的纸飞机图标）。与传统一键式软件不同，机场主要提供分布在香港、日本、新加坡、美国等多地区的代理节点与订阅配置，用户配合官方客户端或 Clash Verge Rev、Mihomo、Shadowrocket 等客户端即可访问海外网络。',
+  },
+  {
+    q: '机场和传统 VPN 有什么区别？',
+    a: '两者在协议与分流机制上差异明显：传统 VPN 通常接管整台设备全局流量，协议特征较固定，容易拖慢国内网站速度；现代机场普遍采用 Shadowsocks、Trojan、VLESS 等轻量代理协议，支持智能分流（国内网站直连、海外网站走节点），且常提供 BGP 中转或 IPLC/IEPL 专线节点，在灵活度、多地区切换与性价比上更贴合国内日常使用习惯。',
+  },
+  {
+    q: '购买机场套餐后，新手应该如何开始使用？',
+    a: '通常只需三步：第一，在服务商官网注册并选择合适周期的套餐（新手建议先买低门槛月付试水）；第二，登录官网用户中心下载对应系统的官方客户端（支持 Windows、macOS、Android、iOS），或在高付费档位获取通用订阅链接导入 Clash Verge Rev / Shadowrocket；第三，登录后开启“规则模式 / 智能分流”，挑选香港、日本、新加坡或美国等目标节点即可正常上网。',
+  },
+  {
     q: '新手第一次买机场，应该先选月付、年付还是不限时流量包？',
     a: '建议新手一律先从 ¥15–¥25 的月付小档起步，在自己常用的宽带（电信、联通或移动）与晚高峰时段（20:00–23:00）验证连通性和延迟。确认表现符合预期后，再根据月均消耗决定是否转季付、百元内年付小包，或额外配一套 ¥100 左右的不限时流量包作应急备用。',
   },
@@ -122,6 +134,60 @@ const homeSchemas = [
   </section>
 
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-14">
+    <!-- Section 0: Concise Airport Basics & Types Introduction -->
+    <section id="airport-basics" aria-labelledby="basics-heading" class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-5">
+      <div>
+        <h2 id="basics-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+          机场推荐入门：什么是科学上网机场、常见类型与选择依据
+        </h2>
+        <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+          如果你是第一次了解机场或正在对比多家方案，先花一分钟看清机场的基本概念、常见分类与挑选标准，能少走很多弯路。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base mb-1.5">什么是科学上网机场及主要用途？</h3>
+          <p>
+            “科学上网机场”是中文用户对代理节点服务商的通称（得名于早期代理客户端的纸飞机图标）。它通过部署在全球多地的服务器节点与加密代理协议，配合官方客户端或 Mihomo / Clash / Shadowrocket 等工具实现分流上网。常见用途包括<strong>海外学术资料检索、跨境远程办公与开发（GitHub / 文档）、访问 ChatGPT / Claude / Gemini 等 AI 工具</strong>，以及观看海外高清流媒体。
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base mb-1.5">机场推荐的选择依据（什么是值得选择的优选机场）</h3>
+          <p>
+            一家靠谱的机场不在于宣传语有多夸张，而在于四点可核验的基础素质：<strong>计费口径透明</strong>（明示实际支付周期、流量重置规则与计费倍率）、<strong>套餐梯度合理</strong>（支持低成本月付试错而非逼迫买多年付）、<strong>线路架构与客户端路径清晰</strong>（明确官方客户端与通用订阅边界），以及<strong>无集中跑路预警记录</strong>。
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="font-bold text-slate-900 text-sm sm:text-base mb-3">常见机场类型与适用人群</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs leading-relaxed">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="font-bold text-slate-900 mb-1">普通中转机场</div>
+            <p class="text-slate-600">经国内多线机房（BGP）转发至海外，成本较亲民，适合<strong>预算有限、日常查资料与轻中度网页浏览</strong>用户。</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="font-bold text-slate-900 mb-1">IPLC / IEPL 专线机场</div>
+            <p class="text-slate-600">跨境段走私有通道、理论上避开公网出口拥堵，适合<strong>晚高峰高频办公、开发、4K 追剧与低延迟需求</strong>人群。</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="font-bold text-slate-900 mb-1">月付机场</div>
+            <p class="text-slate-600">按月付费、单次投入低（常见 ¥15–¥30），适合<strong>所有新手首次试错与重视资金安全的日常主力</strong>用户。</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="font-bold text-slate-900 mb-1">年付机场</div>
+            <p class="text-slate-600">常见百元内小流量年付包（折合 ¥7–¥10/月），适合<strong>学生党、轻度长期使用且能接受预付风险</strong>的用户。</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="font-bold text-slate-900 mb-1">不限时机场</div>
+            <p class="text-slate-600">一次性购买固定流量、余额不按月清零，适合<strong>月耗极低（年耗 ≤ 200GB）、偶尔出差或作第二条应急备用线</strong>的用户。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Section 1: Top 5 Priority Recommendations -->
     <section id="top-five" aria-labelledby="top-five-heading">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
@@ -217,20 +283,12 @@ const homeSchemas = [
         </div>
       </div>
 
-      <!-- Pillar 1 & 2: Moved right below Top 5 so mobile users reach Top 5 immediately -->
-      <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-        <div class="p-4 rounded-xl bg-white border border-slate-200/90 shadow-xs">
-          <h3 class="font-bold text-slate-900 text-sm mb-1.5">什么是值得选择的“优选机场”？</h3>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            一家靠谱的机场不在于宣传语有多夸张，而在于四点可核验的基础素质：<strong>计费口径透明</strong>（明示实际支付周期、流量重置规则与计费倍率）、<strong>套餐梯度合理</strong>（支持低成本月付试错而非逼迫买多年付）、<strong>线路架构与客户端路径清晰</strong>（明确官方客户端与通用订阅边界），以及<strong>无集中跑路预警记录</strong>。
-          </p>
-        </div>
-        <div class="p-4 rounded-xl bg-white border border-slate-200/90 shadow-xs">
-          <h3 class="font-bold text-slate-900 text-sm mb-1.5">本站排名依据与商业推广边界声明</h3>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            本站全部 30 家品牌严格保持固定展示排序，其中前五名为重点推广与详细对照对象，站内 30 家跳转按钮（<code>/go/*</code>）均已正式接入商业推广注册链接（AFF），可能产生返佣。我们<strong>明确区分商家公开资料与实测事实</strong>：所有专线、倍率及解锁说明均标注来自品牌公开资料，不虚构亲测速度或用户评价；对存在口径冲突的价格字段暂不公开展示。
-          </p>
-        </div>
+      <!-- Ranking basis & commercial disclosure (single concise card; "什么是优选机场" merged into basics section above) -->
+      <div class="mt-6 p-4 rounded-xl bg-white border border-slate-200/90 shadow-xs text-sm">
+        <h3 class="font-bold text-slate-900 text-sm mb-1.5">本站排名依据与商业推广边界声明</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          本站定位为机场介绍、机场推荐、选购参考与客户端使用教程，而非实测或测速机构。全部 30 家品牌严格保持固定展示排序，其中前五名为重点推广与详细对照对象，站内 30 家跳转按钮（<code>/go/*</code>）均已正式接入商业推广注册链接（AFF），可能产生返佣。所有专线、倍率及解锁说明均明确标注来自品牌公开资料，不虚构亲测速度或用户评价；对存在口径冲突的价格字段暂不公开展示。
+        </p>
       </div>
 
       <!-- Pillar 3: Deep factual comparison of Top 5 -->
@@ -619,7 +677,7 @@ const homeSchemas = [
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
         <div>
           <h2 id="faq-heading" class="text-xl font-bold text-slate-900">八、机场选购常见问题解答（FAQ）</h2>
-          <p class="text-xs text-slate-500 mt-1">针对中文用户在选购、计费、客户端与防跑路中最常遇到的 8 个实际问题提供清晰解答。</p>
+          <p class="text-xs text-slate-500 mt-1">针对中文用户在认识机场、选购套餐、客户端上手与防跑路中最常遇到的 11 个实际问题提供清晰解答。</p>
         </div>
         <a href="/about/" class="text-xs text-teal-700 hover:underline shrink-0">查看编辑原则与资料来源 →</a>
       </div>

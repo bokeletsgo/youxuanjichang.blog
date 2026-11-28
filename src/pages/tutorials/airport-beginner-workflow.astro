@@ -1,0 +1,121 @@
+---
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import KnowledgeSystemNav from '../../components/KnowledgeSystemNav.astro';
+
+const FAQS = [
+  {
+    q: '购买机场后，官方客户端和 Clash / 小火箭应该先装哪一个？',
+    a: '绝大多数普通新手建议直接安装服务商官网后台提供的官方客户端，用注册邮箱和密码登录就能一键连接；只有在需要自定义分流规则、多机场聚合或软路由时，才需要确认高付费套餐的通用订阅并安装 Clash Verge Rev 或 Shadowrocket。',
+  },
+  {
+    q: '注册机场账号时，用什么邮箱比较好？',
+    a: '建议使用你长期能正常接收验证码和重置邮件的常用邮箱（如 Gmail、Outlook、Proton 或国内主流邮箱），但务必设置独立密码，不要与其他重要网站复用相同密码。',
+  },
+  {
+    q: '连上节点后，怎么判断自己已经成功且没有影响国内网速？',
+    a: '开启“规则模式 / 智能分流”并连接香港或日本节点后，同时测试打开百度/B站（应保持快速直连）以及 Google / YouTube（应能正常加载），两者都正常即说明连接与分流均已生效。',
+  },
+  {
+    q: '如果按流程操作完依然打不开网页怎么办？',
+    a: '先检查电脑/手机系统时间是否开启自动同步、是否同时开了其他 VPN 或浏览器代理插件，并手动点击“刷新订阅”切换其他地区节点。完整排错清单请查看本站 6 步排查指南。',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
+---
+
+<ArticleLayout
+  title="从购买机场到成功连接的完整使用教程：新手 5 步上手导航｜优选机场知识库"
+  description="串联从选购套餐、注册下单、选择客户端类型、按设备完成配置到连通验证与排错的完整新手流程，直达 Windows、macOS、Android、iOS 及 Clash/小火箭分步教程。"
+  h1="从购买机场到成功连接的完整使用教程"
+  subtitle="把买机场到成功连上网的全过程拆解成 5 个清晰步骤，每一步直接衔接对应平台的详细教程，新手按顺序照做即可。"
+  categoryLabel="优选机场知识库 · 新手全流程导航"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '优选机场知识库', href: '/knowledge/' },
+    { name: '从购买到连接完整教程', href: '/tutorials/airport-beginner-workflow/' },
+  ]}
+  jsonLd={faqSchema}
+>
+  <div class="not-prose p-4 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-slate-700 leading-relaxed mb-6">
+    <strong class="text-teal-900">系列归属：</strong>本文属于<strong>《优选机场知识库·零基础入门》</strong>专题，作为新手全流程总导航，直接衔接本站已有的各平台详细客户端教程。
+  </div>
+
+  <p>
+    第一次准备入手代理服务时，很多新手在看完 <a href="/">机场推荐</a> 后，依然不清楚“买完套餐接下来到底怎么装软件、怎么选节点”。其实整个过程只需 5 个标准步骤，新手按顺序操作即可顺利上手。下面按实际操作顺序为你串联全流程，并在对应环节直接给出分平台详细教程入口。
+  </p>
+
+  <h2>第一步：确定需求并完成注册与首单选购</h2>
+  <ol>
+    <li><strong>明确预算与周期</strong>：新手首次购买建议优先选择 ¥15–¥25 的<strong>单月小档</strong>，或月耗极低时评估百元级不限时流量包，避免未测试就直接买多年付（详细算账参考 <a href="/guides/billing-cycles/">年付与月付实际成本对比</a>）。</li>
+    <li><strong>注册并核对结算口径</strong>：在目标服务商页面使用邮箱注册（设置独立密码），如有优惠码在结算页输入并核对最终实付金额、流量重置周期（按月刷新还是全年总额）与设备数规则。</li>
+    <li><strong>确认客户端路径</strong>：下单前留意所选档位是默认使用<strong>官方客户端</strong>，还是支持第三方通用订阅（区别详见 <a href="/tutorials/official-clients-overview/">官方自研客户端 vs 通用订阅指南</a>）。</li>
+  </ol>
+
+  <h2>第二步：按你的设备进入对应安装教程</h2>
+  <p>
+    购买成功后，登录服务商官网用户中心获取官方客户端安装包或通用订阅链接，然后直接根据你使用的系统点击下方对应教程完成安装与登录（本站已为各平台整理了独立的分步操作指南）：
+  </p>
+
+  <div class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-3 my-5 text-xs">
+    <a href="/tutorials/windows-mac-client-guide/" class="block p-4 rounded-xl bg-slate-50 hover:bg-teal-50/50 border border-slate-200 hover:border-teal-300 transition-colors">
+      <div class="font-bold text-slate-900 text-sm mb-1">Windows / macOS 官方客户端教程 →</div>
+      <p class="text-slate-600 leading-relaxed">覆盖 x64 / Apple Silicon 架构选择、系统安全放行、智能分流、TUN 模式与退出防断网。</p>
+    </a>
+    <a href="/tutorials/android-ios-client-guide/" class="block p-4 rounded-xl bg-slate-50 hover:bg-teal-50/50 border border-slate-200 hover:border-teal-300 transition-colors">
+      <div class="font-bold text-slate-900 text-sm mb-1">Android / iOS 官方客户端教程 →</div>
+      <p class="text-slate-600 leading-relaxed">覆盖安卓 APK 授权与后台保活、iPhone 海外 Apple ID 安全红线与移动省流量设置。</p>
+    </a>
+    <a href="/tutorials/clash-verge-rev-guide/" class="block p-4 rounded-xl bg-slate-50 hover:bg-teal-50/50 border border-slate-200 hover:border-teal-300 transition-colors">
+      <div class="font-bold text-slate-900 text-sm mb-1">Clash Verge Rev 桌面通用教程 →</div>
+      <p class="text-slate-600 leading-relaxed">适用于拥有通用订阅的 Windows / macOS 进阶用户，覆盖 Mihomo 内核与订阅覆写。</p>
+    </a>
+    <a href="/tutorials/shadowrocket-guide/" class="block p-4 rounded-xl bg-slate-50 hover:bg-teal-50/50 border border-slate-200 hover:border-teal-300 transition-colors">
+      <div class="font-bold text-slate-900 text-sm mb-1">Shadowrocket（小火箭）iOS 教程 →</div>
+      <p class="text-slate-600 leading-relaxed">适用于 iPhone / iPad 通用订阅用户，覆盖订阅自动更新、路由模式与延迟测速设置。</p>
+    </a>
+  </div>
+
+  <h2>第三步：开启“规则分流”并挑选合适节点</h2>
+  <ul>
+    <li><strong>出站模式选“规则 / 智能分流”</strong>：确保微信、网银、国内视频等走本地宽带直连，只有海外域名走代理节点，既不影响国内网速又节省流量。</li>
+    <li><strong>按用途选地区节点</strong>：日常浏览优先选香港、台湾、日本、新加坡 1x 节点；使用 ChatGPT、Claude 或 Gemini 请避开香港，选择日本、新加坡、台湾或美国节点（命名与倍率识别详见 <a href="/knowledge/what-is-airport-node/">什么是机场节点与选择方法</a>）。</li>
+  </ul>
+
+  <h2>第四步：做一次基础连通与分流验证</h2>
+  <ol>
+    <li><strong>验证海外连通</strong>：打开 Google 或 YouTube，确认网页可正常加载且视频播放无持续卡顿。</li>
+    <li><strong>验证国内直连</strong>：打开国内常用网站，确认没有因误开全局模式而变慢。</li>
+    <li><strong>验证 AI / 晚高峰表现</strong>：若计划使用 AI 工具，按对应平台测试登录（如遇地区报错参考 <a href="/knowledge/chatgpt-access-guide/">ChatGPT 排查</a> / <a href="/knowledge/claude-access-guide/">Claude 排查</a> / <a href="/knowledge/gemini-access-guide/">Gemini 排查</a>），并在晚 20:30–22:30 连续观察数天。</li>
+  </ol>
+
+  <h2>第五步：遇到连接异常时的快速排错入口</h2>
+  <p>
+    如果连接开关已打开却打不开网页、延迟全超时或应用绕过代理，请按以下顺序查阅排错文档：
+  </p>
+  <ul>
+    <li>基础连接与系统时间/代理冲突排查：<a href="/tutorials/troubleshooting-connection/">节点超时与常见故障 6 步排查指南</a></li>
+    <li>命令行/桌面软件不走代理：<a href="/knowledge/tun-mode-guide/">TUN 虚拟网卡模式详解</a></li>
+    <li>节点正常却打不开网页或 DNS 泄漏：<a href="/knowledge/dns-pollution-and-mihomo-guide/">DNS 污染与 Mihomo 分流解析</a> 与 <a href="/knowledge/dns-leak-test-and-fix/">DNS 泄漏检测与修复</a></li>
+  </ul>
+
+  <h2>常见问题解答（FAQ）</h2>
+  <div class="not-prose space-y-3 my-4">
+    {FAQS.map((item) => (
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">{item.q}</h3>
+        <p class="text-slate-600 leading-relaxed">{item.a}</p>
+      </div>
+    ))}
+  </div>
+
+  <KnowledgeSystemNav currentPath="/tutorials/airport-beginner-workflow/" />
+</ArticleLayout>
